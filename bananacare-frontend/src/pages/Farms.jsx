@@ -23,6 +23,7 @@ import {
     updateFarm,
     deleteFarm,
 } from "../services/farmService";
+import BottomNav from "../components/BottomNav";
 
 import "./Farms.css";
 
@@ -871,6 +872,9 @@ function Farms() {
                     </div>
                 </div>
             )}
+
+            {/* MOBILE BOTTOM NAVIGATION */}
+            <BottomNav />
         </div>
     );
 }

@@ -25,6 +25,7 @@ import {
 import {
     diagnoseBananaLeaf,
 } from "../services/aiService";
+import BottomNav from "../components/BottomNav";
 
 import "./Diagnose.css";
 
@@ -545,13 +546,11 @@ function Diagnose() {
                             </h3>
 
                             <p>
-                                Click here to choose
-                                a banana leaf image.
+                                Tap to take a photo or select an image
                             </p>
 
                             <span>
-                JPG, JPEG or PNG •
-                Maximum 10 MB
+                JPG, JPEG or PNG • Camera / Gallery • Max 10 MB
               </span>
 
                         </div>
@@ -591,7 +590,7 @@ function Diagnose() {
                     <input
                         ref={fileInputRef}
                         type="file"
-                        accept="image/jpeg,image/png"
+                        accept="image/*"
                         onChange={
                             handleFileChange
                         }
@@ -858,6 +857,9 @@ function Diagnose() {
                 </section>
 
             </div>
+
+            {/* MOBILE BOTTOM NAVIGATION */}
+            <BottomNav />
 
         </div>
     );

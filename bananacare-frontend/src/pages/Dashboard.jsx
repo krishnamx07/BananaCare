@@ -8,12 +8,15 @@ import {
     History,
     LogOut,
     LayoutDashboard,
+    Menu,
+    X,
 } from "lucide-react";
 
 import { removeToken } from "../services/authService";
 import { getMyFarms } from "../services/farmService";
 import { getPlantationsByFarm } from "../services/plantationService";
 import { getDiagnosisSummary } from "../services/diagnosisService";
+import BottomNav from "../components/BottomNav";
 
 import "./Dashboard.css";
 
@@ -34,6 +37,7 @@ function Dashboard() {
 
     const [loading, setLoading] = useState(true);
     const [dashboardError, setDashboardError] = useState("");
+    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
     // =====================================================
     // LOAD DASHBOARD DATA
@@ -234,10 +238,18 @@ function Dashboard() {
         <div className="dashboard-page">
 
             {/* =================================================
-          SIDEBAR
+          SIDEBAR BACKDROP & DRAWER FOR MOBILE
       ================================================= */}
 
-            <aside className="sidebar">
+            {isMobileMenuOpen && (
+                <div
+                    className="sidebar-backdrop open"
+                    onClick={() => setIsMobileMenuOpen(false)}
+                    aria-label="Close menu"
+                />
+            )}
+
+            <aside className={`sidebar ${isMobileMenuOpen ? "mobile-open" : ""}`}>
 
                 <div className="sidebar-brand">
 
@@ -250,18 +262,33 @@ function Dashboard() {
                         <span>Plant Health AI</span>
                     </div>
 
+                    <button
+                        type="button"
+                        className="sidebar-close-btn"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                        aria-label="Close navigation"
+                    >
+                        <X size={20} />
+                    </button>
+
                 </div>
 
                 <nav className="sidebar-nav">
 
-                    <button className="nav-item active">
+                    <button
+                        className="nav-item active"
+                        onClick={() => setIsMobileMenuOpen(false)}
+                    >
                         <LayoutDashboard size={20} />
                         Dashboard
                     </button>
 
                     <button
                         className="nav-item"
-                        onClick={() => navigate("/farms")}
+                        onClick={() => {
+                            setIsMobileMenuOpen(false);
+                            navigate("/farms");
+                        }}
                     >
                         <Sprout size={20} />
                         Farms
@@ -269,7 +296,10 @@ function Dashboard() {
 
                     <button
                         className="nav-item"
-                        onClick={() => navigate("/diagnose")}
+                        onClick={() => {
+                            setIsMobileMenuOpen(false);
+                            navigate("/diagnose");
+                        }}
                     >
                         <ScanLine size={20} />
                         Diagnose Leaf
@@ -277,7 +307,10 @@ function Dashboard() {
 
                     <button
                         className="nav-item"
-                        onClick={() => navigate("/history")}
+                        onClick={() => {
+                            setIsMobileMenuOpen(false);
+                            navigate("/history");
+                        }}
                     >
                         <History size={20} />
                         Diagnosis History
@@ -287,7 +320,10 @@ function Dashboard() {
 
                 <button
                     className="logout-button"
-                    onClick={handleLogout}
+                    onClick={() => {
+                        setIsMobileMenuOpen(false);
+                        handleLogout();
+                    }}
                 >
                     <LogOut size={20} />
                     Logout
@@ -300,6 +336,34 @@ function Dashboard() {
       ================================================= */}
 
             <main className="dashboard-main">
+
+                {/* MOBILE TOP BAR */}
+                <div className="mobile-top-bar">
+                    <button
+                        type="button"
+                        className="mobile-menu-btn"
+                        onClick={() => setIsMobileMenuOpen(true)}
+                        aria-label="Open menu"
+                    >
+                        <Menu size={22} />
+                    </button>
+
+                    <div className="mobile-brand">
+                        <div className="mobile-brand-icon">
+                            <Leaf size={18} />
+                        </div>
+                        <span className="mobile-brand-text">BananaCare AI</span>
+                    </div>
+
+                    <button
+                        type="button"
+                        className="mobile-logout-btn"
+                        onClick={handleLogout}
+                        title="Logout"
+                    >
+                        <LogOut size={18} />
+                    </button>
+                </div>
 
                 {/* HEADER */}
 
@@ -688,6 +752,9 @@ function Dashboard() {
                 </section>
 
             </main>
+
+            {/* MOBILE BOTTOM NAVIGATION */}
+            <BottomNav />
 
         </div>
     );

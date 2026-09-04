@@ -407,21 +407,68 @@
 @media (max-width: 900px) {
     .diagnose-layout {
         grid-template-columns: 1fr;
+        gap: 20px;
     }
 }
 
-@media (max-width: 650px) {
+@media (max-width: 768px) {
     .diagnose-page {
-        padding: 22px;
+        padding: 16px 14px calc(var(--bottom-nav-height, 64px) + 24px) 14px !important;
     }
 
     .diagnose-header {
-        align-items: flex-start;
+        align-items: stretch;
         flex-direction: column;
+        gap: 12px;
+        margin-bottom: 20px;
+    }
+
+    .diagnose-header-left {
+        gap: 12px;
+    }
+
+    .diagnose-header h1 {
+        font-size: 23px !important;
+    }
+
+    .history-button {
+        width: 100%;
+        justify-content: center;
+        padding: 12px 16px;
+        font-size: 15px;
+        border-radius: 12px;
+    }
+
+    .upload-card {
+        padding: 20px 16px;
+        border-radius: 18px;
+    }
+
+    .upload-area {
+        padding: 26px 14px;
+        border-radius: 16px;
+    }
+
+    .run-diagnosis-button {
+        padding: 14px;
+        font-size: 16px;
+        border-radius: 12px;
+    }
+
+    .diagnose-result-card {
+        padding: 20px 16px;
+        border-radius: 18px;
     }
 
     .result-stat-grid {
         grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .result-history-button {
+        width: 100%;
+        justify-content: center;
+        padding: 12px;
     }
 }
 /* =====================================================

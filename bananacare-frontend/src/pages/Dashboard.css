@@ -404,51 +404,29 @@
     font-size: 12px;
 }
 
-@media (max-width: 1000px) {
-    .dashboard-stats {
-        grid-template-columns:
-      repeat(2, minmax(0, 1fr));
-    }
+/* =====================================================
+   MOBILE TOP BAR & DRAWER CONTROLS
+===================================================== */
 
-    .dashboard-content {
-        grid-template-columns: 1fr;
-    }
+.mobile-top-bar {
+    display: none;
 }
 
-@media (max-width: 760px) {
-    .sidebar {
-        position: fixed;
-
-        left: 0;
-        top: 0;
-
-        width: 260px;
-        height: 100vh;
-
-        background: white;
-
-        border-right: 1px solid #e2e8f0;
-
-        display: flex;
-        flex-direction: column;
-
-        padding: 26px 18px;
-    }
-
-    .dashboard-main {
-        width: 100%;
-        margin-left: 0;
-        padding: 22px;
-    }
-
-    .dashboard-stats {
-        grid-template-columns: 1fr;
-    }
-
-    .welcome-icon {
-        display: none;
-    }
+.sidebar-close-btn {
+    display: none;
+    background: #f1f5f9;
+    border: none;
+    color: #64748b;
+    padding: 6px;
+    border-radius: 8px;
+    margin-left: auto;
+    cursor: pointer;
 }
+
+.sidebar-backdrop {
+    display: none;
+}
+
 .health-status {
     font-size: 16px !important;
     word-break: break-word;
@@ -472,21 +450,16 @@
 
 .latest-diagnosis {
     margin-top: 22px;
-
     display: flex;
     align-items: center;
-
     gap: 22px;
 }
 
 .diagnosis-image {
     width: 150px;
     height: 130px;
-
     object-fit: cover;
-
     border-radius: 14px;
-
     border: 1px solid #e2e8f0;
 }
 
@@ -497,50 +470,259 @@
 
 .diagnosis-details h2 {
     margin: 5px 0 12px;
-
     color: #186534;
-
     text-transform: capitalize;
 }
 
 .diagnosis-details p {
     margin: 5px 0;
-
     color: #475569;
 }
 
 .diagnosis-details button {
     margin-top: 14px;
-
     padding: 10px 15px;
-
     border: none;
     border-radius: 9px;
-
     background: #15803d;
     color: white;
-
     font-weight: 600;
-
     cursor: pointer;
 }
 
-@media (max-width: 600px) {
+/* =====================================================
+   TABLET RESPONSIVE (<= 1024px)
+===================================================== */
+
+@media (max-width: 1024px) {
+    .dashboard-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-content {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =====================================================
+   MOBILE RESPONSIVE (<= 768px)
+===================================================== */
+
+@media (max-width: 768px) {
+    .dashboard-page {
+        flex-direction: column;
+    }
+
+    /* Mobile Top Bar */
+    .mobile-top-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+        margin: -20px -16px 20px -16px;
+        position: sticky;
+        top: 0;
+        z-index: 100;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .mobile-menu-btn,
+    .mobile-logout-btn {
+        width: 42px;
+        height: 42px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        color: #334155;
+        cursor: pointer;
+    }
+
+    .mobile-logout-btn {
+        color: #dc2626;
+        background: #fef2f2;
+        border-color: #fecaca;
+    }
+
+    .mobile-brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 700;
+        color: #14532d;
+        font-size: 17px;
+    }
+
+    .mobile-brand-icon {
+        width: 32px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 9px;
+        background: #15803d;
+        color: white;
+    }
+
+    /* Sidebar Drawer */
+    .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 280px;
+        height: 100vh;
+        height: 100dvh;
+        background: #ffffff;
+        border-right: 1px solid #e2e8f0;
+        display: flex;
+        flex-direction: column;
+        padding: 24px 18px;
+        z-index: 1100;
+        transform: translateX(-100%);
+        transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: none;
+    }
+
+    .sidebar.mobile-open {
+        transform: translateX(0);
+        box-shadow: 12px 0 32px rgba(0, 0, 0, 0.18);
+    }
+
+    .sidebar-close-btn {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* Backdrop */
+    .sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.5);
+        backdrop-filter: blur(3px);
+        z-index: 1050;
+        animation: fadeInBackdrop 0.2s ease-out;
+    }
+
+    @keyframes fadeInBackdrop {
+        from { opacity: 0; }
+        to { opacity: 1; }
+    }
+
+    /* Main Area with bottom padding for BottomNav */
+    .dashboard-main {
+        width: 100%;
+        margin-left: 0;
+        padding: 20px 16px calc(var(--bottom-nav-height, 64px) + 24px) 16px;
+    }
+
+    .dashboard-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .dashboard-header h1 {
+        font-size: 24px;
+    }
+
+    /* Welcome Banner */
+    .welcome-card {
+        padding: 22px 18px;
+        border-radius: 18px;
+        min-height: auto;
+    }
+
+    .welcome-card h2 {
+        font-size: 20px;
+        line-height: 1.3;
+        margin: 6px 0 10px;
+    }
+
+    .welcome-card p {
+        font-size: 14px;
+        margin-bottom: 16px;
+    }
+
+    .welcome-card button {
+        width: 100%;
+        padding: 13px;
+        font-size: 15px;
+        border-radius: 12px;
+    }
+
+    .welcome-icon {
+        display: none;
+    }
+
+    /* Stats Grid */
+    .dashboard-stats {
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 22px;
+    }
+
+    .stat-card {
+        padding: 16px 14px;
+    }
+
+    .stat-card h3 {
+        font-size: 20px;
+    }
+
+    /* Latest Diagnosis Card */
     .latest-diagnosis {
         flex-direction: column;
         align-items: flex-start;
+        gap: 14px;
     }
 
     .diagnosis-image {
         width: 100%;
-        height: 200px;
+        height: 180px;
+    }
+
+    .diagnosis-details {
+        width: 100%;
+    }
+
+    .diagnosis-details button {
+        width: 100%;
+        padding: 12px;
+    }
+
+    /* Quick Actions */
+    .quick-actions {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .quick-actions button {
+        padding: 14px 16px;
     }
 }
-.dashboard-page {
-    display: flex;
-    width: 100%;
-    min-height: 100vh;
-    margin: 0;
-    padding: 0;
-    background: #f7f9fc;
-}
+
+/* Small Phones (<= 480px) */
+@media (max-width: 480px) {
+    .dashboard-stats {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-main {
+        padding-left: 12px;
+        padding-right: 12px;
+    }
+
+    .mobile-top-bar {
+        margin-left: -12px;
+        margin-right: -12px;
+        padding: 10px 12px;
+    }
+}

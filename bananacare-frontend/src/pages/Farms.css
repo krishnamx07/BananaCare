@@ -444,40 +444,95 @@
     background: #166534;
 }
 
-/* RESPONSIVE */
+/* RESPONSIVE & MOBILE UX */
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
     .farms-page {
-        padding: 20px;
+        padding: 16px 14px calc(var(--bottom-nav-height, 64px) + 24px) 14px !important;
     }
 
     .farms-header {
-        align-items: flex-start;
+        align-items: stretch;
         flex-direction: column;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .farms-title-section {
+        gap: 12px;
+    }
+
+    .farms-header h1 {
+        font-size: 23px !important;
+    }
+
+    .add-farm-button {
+        width: 100%;
+        justify-content: center;
+        padding: 13px 16px;
+        font-size: 15px;
+        border-radius: 12px;
     }
 
     .farms-grid {
         grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .farm-card {
+        padding: 18px 16px;
+        border-radius: 18px;
+    }
+
+    .farm-details-grid {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .farm-card-actions {
+        gap: 8px;
+    }
+
+    .farm-edit-button,
+    .farm-delete-button {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+    }
+
+    .farm-modal-overlay {
+        padding: 12px;
+        align-items: flex-end;
+    }
+
+    .farm-modal {
+        width: 100%;
+        max-height: 90vh;
+        max-height: 90dvh;
+        border-radius: 20px 20px 14px 14px;
+        overflow-y: auto;
+        padding: 22px 18px;
     }
 
     .farm-form-grid {
         grid-template-columns: 1fr;
+        gap: 12px;
     }
 
     .farm-form-group.full {
         grid-column: auto;
     }
 
-    .farm-details-grid {
-        grid-template-columns: 1fr;
+    .farm-form-actions {
+        flex-direction: column-reverse;
+        gap: 10px;
     }
 
-    .farm-modal-overlay {
-        padding: 10px;
-    }
-
-    .farm-modal {
-        max-height: calc(100vh - 20px);
+    .farm-form-actions button {
+        width: 100%;
+        justify-content: center;
+        padding: 13px;
+        font-size: 15px;
     }
 }
 /* =====================================================

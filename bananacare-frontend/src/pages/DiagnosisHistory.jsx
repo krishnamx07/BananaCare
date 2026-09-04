@@ -20,6 +20,7 @@ import {
     getDiagnosisHistory,
     getDiagnosisSummary,
 } from "../services/diagnosisService";
+import BottomNav from "../components/BottomNav";
 
 import "./DiagnosisHistory.css";
 
@@ -990,6 +991,8 @@ function DiagnosisHistory() {
 
             )}
 
+            {/* MOBILE BOTTOM NAVIGATION */}
+            <BottomNav />
         </div>
     );
 }

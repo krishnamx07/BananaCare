@@ -390,38 +390,104 @@
     opacity: 0.6;
 }
 
-@media (max-width: 700px) {
+@media (max-width: 768px) {
     .plantations-page {
-        padding: 22px;
+        padding: 16px 14px calc(var(--bottom-nav-height, 64px) + 24px) 14px !important;
     }
 
     .plantations-header {
-        align-items: flex-start;
+        align-items: stretch;
         flex-direction: column;
+        gap: 14px;
+        margin-bottom: 20px;
+    }
+
+    .plantations-header-left {
+        gap: 12px;
+    }
+
+    .plantations-header h1 {
+        font-size: 23px !important;
+    }
+
+    .add-plantation-button {
+        width: 100%;
+        justify-content: center;
+        padding: 13px 16px;
+        font-size: 15px;
+        border-radius: 12px;
     }
 
     .plantation-summary {
-        flex-direction: column;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
     }
 
     .plantation-summary-card {
         min-width: auto;
+        padding: 14px;
     }
 
     .plantations-grid {
         grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .plantation-card {
+        padding: 18px 16px;
+        border-radius: 18px;
+    }
+
+    .plantation-details {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+
+    .plantation-card-footer {
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .plantation-card-footer button {
+        width: 100%;
+        justify-content: center;
+        padding: 12px;
+    }
+
+    .plantation-modal-overlay {
+        padding: 12px;
+        align-items: flex-end;
+    }
+
+    .plantation-modal {
+        width: 100%;
+        max-height: 90vh;
+        max-height: 90dvh;
+        border-radius: 20px 20px 14px 14px;
+        overflow-y: auto;
+        padding: 22px 18px;
     }
 
     .plantation-form-grid {
         grid-template-columns: 1fr;
+        gap: 12px;
     }
 
     .plantation-form-group.full-width {
         grid-column: auto;
     }
 
-    .plantation-details {
-        grid-template-columns: 1fr;
+    .plantation-form-actions {
+        flex-direction: column-reverse;
+        gap: 10px;
+    }
+
+    .plantation-form-actions button {
+        width: 100%;
+        justify-content: center;
+        padding: 13px;
+        font-size: 15px;
     }
 }
 /* =====================================================

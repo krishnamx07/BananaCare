@@ -1,25 +1,36 @@
-/* RESET */
+/* RESET & GLOBAL STYLES */
+
+:root {
+  --font-main: "Segoe UI", -apple-system, BlinkMacSystemFont, "Roboto", sans-serif;
+  --primary: #15803d;
+  --primary-hover: #166534;
+  --primary-light: #dcfce7;
+  --bg-page: #f8fafc;
+  --bottom-nav-height: 64px;
+}
 
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 html,
 body,
 #root {
   width: 100%;
-  height: 100%;
+  min-height: 100%;
 }
 
 body {
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-  background: #f8fafc;
+  font-family: var(--font-main);
+  background: var(--bg-page);
+  color: #0f172a;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
-
-/* Remove default Vite styles */
 
 a {
   text-decoration: none;
@@ -28,11 +39,26 @@ a {
 
 button {
   font-family: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
+/* Prevent iOS Safari from zooming in on input focus (requires at least 16px font-size) */
 input,
 select,
-textarea,
+textarea {
+  font-family: inherit;
+  font-size: 16px;
+  outline: none;
+}
+
 button {
   outline: none;
+}
+
+/* Smooth mobile scrolling */
+@media (max-width: 768px) {
+  html {
+    scroll-behavior: smooth;
+  }
 }

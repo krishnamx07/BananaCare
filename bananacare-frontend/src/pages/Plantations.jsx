@@ -19,6 +19,7 @@ import {
 } from "../services/plantationService";
 
 import { getFarmById } from "../services/farmService";
+import BottomNav from "../components/BottomNav";
 
 import "./Plantations.css";
 
@@ -1048,6 +1049,8 @@ function Plantations() {
 
             )}
 
+            {/* MOBILE BOTTOM NAVIGATION */}
+            <BottomNav />
         </div>
     );
 }

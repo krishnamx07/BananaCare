@@ -272,13 +272,46 @@ input {
 }
 
 @media (max-width: 520px) {
-    .login-card {
-        padding: 28px 22px;
+    .login-page {
+        padding: 20px 12px;
+    }
 
-        border-radius: 18px;
+    .login-card {
+        padding: 26px 16px;
+        border-radius: 20px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .login-brand {
+        margin-bottom: 20px;
+    }
+
+    .brand-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 16px;
+        margin-bottom: 10px;
     }
 
     .login-brand h1 {
-        font-size: 28px;
+        font-size: 26px;
+    }
+
+    .login-brand p {
+        font-size: 13px;
+    }
+
+    .login-heading {
+        margin-bottom: 20px;
+    }
+
+    .login-heading h2 {
+        font-size: 20px;
+    }
+
+    .login-button {
+        padding: 13px;
+        font-size: 15px;
+        border-radius: 12px;
     }
 }
