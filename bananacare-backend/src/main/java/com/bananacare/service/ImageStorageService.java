@@ -1,85 +1,51 @@
 package com.bananacare.service;
 
+import com.bananacare.entity.StoredLeafImage;
+import com.bananacare.repository.StoredLeafImageRepository;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
-import java.util.Set;
+import java.util.HexFormat;
 import java.util.UUID;
 
 @Service
 public class ImageStorageService {
+    private static final byte[] PNG_SIGNATURE = HexFormat.of().parseHex("89504e470d0a1a0a");
 
-    private static final String UPLOAD_DIRECTORY = "uploads/banana-leaves";
+    private final StoredLeafImageRepository images;
 
-    private static final Set<String> ALLOWED_CONTENT_TYPES =
-            Set.of(
-                    "image/jpeg",
-                    "image/png"
-            );
+    public ImageStorageService(StoredLeafImageRepository images) {
+        this.images = images;
+    }
 
     public String storeImage(MultipartFile file) {
-
-        // Check whether file exists
         if (file == null || file.isEmpty()) {
-            throw new IllegalArgumentException(
-                    "Please upload a banana leaf image"
-            );
+            throw new IllegalArgumentException("Please upload a banana leaf image");
         }
 
-        // Validate image type
-        String contentType = file.getContentType();
-
-        if (contentType == null ||
-                !ALLOWED_CONTENT_TYPES.contains(contentType)) {
-
-            throw new IllegalArgumentException(
-                    "Only JPG, JPEG and PNG images are allowed"
-            );
-        }
-
+        String id = UUID.randomUUID().toString();
         try {
-
-            // Create upload directory if it doesn't exist
-            Path uploadPath =
-                    Paths.get(UPLOAD_DIRECTORY)
-                            .toAbsolutePath()
-                            .normalize();
-
-            Files.createDirectories(uploadPath);
-
-            // Determine safe extension
-            String extension =
-                    contentType.equals("image/png")
-                            ? ".png"
-                            : ".jpg";
-
-            // Generate our own filename
-            String fileName =
-                    UUID.randomUUID() + extension;
-
-            Path targetLocation =
-                    uploadPath.resolve(fileName);
-
-            // Store image
-            Files.copy(
-                    file.getInputStream(),
-                    targetLocation,
-                    StandardCopyOption.REPLACE_EXISTING
-            );
-
-            return "/uploads/banana-leaves/" + fileName;
-
-        } catch (IOException e) {
-
-            throw new RuntimeException(
-                    "Failed to store banana leaf image",
-                    e
-            );
+            byte[] content = file.getBytes();
+            images.save(new StoredLeafImage(id, imageContentType(content), content));
+        } catch (IOException exception) {
+            throw new IllegalStateException("Failed to store banana leaf image", exception);
         }
+        return "/uploads/stored/" + id;
+    }
+
+    private String imageContentType(byte[] content) {
+        if (content.length >= 3
+                && content[0] == (byte) 0xff
+                && content[1] == (byte) 0xd8
+                && content[2] == (byte) 0xff) {
+            return MediaType.IMAGE_JPEG_VALUE;
+        }
+        if (content.length >= PNG_SIGNATURE.length
+                && java.util.Arrays.equals(content, 0, PNG_SIGNATURE.length, PNG_SIGNATURE, 0, PNG_SIGNATURE.length)) {
+            return MediaType.IMAGE_PNG_VALUE;
+        }
+        throw new IllegalArgumentException("Only JPG, JPEG and PNG images are allowed");
     }
 }

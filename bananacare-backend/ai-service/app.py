@@ -1,9 +1,9 @@
 from pathlib import Path
 import io
 import json
+from threading import Lock
 
 import numpy as np
-import tensorflow as tf
 
 from fastapi import FastAPI, File, UploadFile, HTTPException
 from PIL import Image
@@ -50,34 +50,21 @@ app = FastAPI(
 # LOAD MODEL
 # =========================================================
 
-print("Loading BananaCare AI model...")
+with CLASS_NAMES_PATH.open(encoding="utf-8") as class_file:
+    class_names = json.load(class_file)
 
-try:
+_model = None
+_model_lock = Lock()
 
-    model = tf.keras.models.load_model(
-        MODEL_PATH
-    )
 
-    with open(
-            CLASS_NAMES_PATH,
-            "r",
-            encoding="utf-8"
-    ) as file:
+def load_model():
+    global _model
+    with _model_lock:
+        if _model is None:
+            import tensorflow as tf
 
-        class_names = json.load(file)
-
-    print("BananaCare AI model loaded successfully.")
-    print("Classes:", class_names)
-
-except Exception as error:
-
-    print(
-        "Failed to load BananaCare AI model:"
-    )
-
-    print(error)
-
-    raise
+            _model = tf.keras.models.load_model(MODEL_PATH, compile=False)
+    return _model
 
 
 # =========================================================
@@ -86,6 +73,7 @@ except Exception as error:
 
 @app.get("/")
 def home():
+    load_model()
 
     return {
         "service": "BananaCare AI",
@@ -101,6 +89,7 @@ def home():
 
 @app.get("/health")
 def health():
+    load_model()
 
     return {
         "status": "UP",
@@ -114,7 +103,7 @@ def health():
 # =========================================================
 
 @app.post("/predict")
-async def predict_disease(
+def predict_disease(
         image: UploadFile = File(...)
 ):
 
@@ -138,7 +127,7 @@ async def predict_disease(
         # Read uploaded image
         # -------------------------------------------------
 
-        image_bytes = await image.read()
+        image_bytes = image.file.read()
 
         leaf_image = Image.open(
             io.BytesIO(image_bytes)
@@ -180,12 +169,7 @@ async def predict_disease(
         # MODEL PREDICTION
         # -------------------------------------------------
 
-        predictions = model.predict(
-            image_array,
-            verbose=0
-        )
-
-        prediction_scores = predictions[0]
+        prediction_scores = load_model()(image_array, training=False).numpy()[0]
 
         # Index with highest probability
         predicted_index = int(

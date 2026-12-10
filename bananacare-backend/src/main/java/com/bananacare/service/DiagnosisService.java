@@ -15,13 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
-import java.util.UUID;
 
 @Service
 public class DiagnosisService {
@@ -37,27 +31,7 @@ public class DiagnosisService {
     private final AiPredictionService aiPredictionService;
 
     private final DiseaseRecommendationService diseaseRecommendationService;
-
-
-    // =====================================================
-    // IMAGE STORAGE DIRECTORY
-    // =====================================================
-
-    /*
-     * Images will be stored inside:
-     *
-     * bananacare-backend/
-     * └── uploads/
-     *     └── diagnoses/
-     */
-
-    private static final Path DIAGNOSIS_UPLOAD_DIR =
-            Paths.get(
-                            "uploads",
-                            "diagnoses"
-                    )
-                    .toAbsolutePath()
-                    .normalize();
+    private final ImageStorageService imageStorageService;
 
 
     // =====================================================
@@ -68,7 +42,8 @@ public class DiagnosisService {
             DiagnosisRepository diagnosisRepository,
             PlantationRepository plantationRepository,
             AiPredictionService aiPredictionService,
-            DiseaseRecommendationService diseaseRecommendationService
+            DiseaseRecommendationService diseaseRecommendationService,
+            ImageStorageService imageStorageService
     ) {
 
         this.diagnosisRepository =
@@ -82,6 +57,7 @@ public class DiagnosisService {
 
         this.diseaseRecommendationService =
                 diseaseRecommendationService;
+        this.imageStorageService = imageStorageService;
     }
 
 
@@ -166,234 +142,23 @@ public class DiagnosisService {
         }
 
 
-        String storedImagePath = null;
-
-
-        try {
-
-            // =================================================
-            // CREATE UPLOAD DIRECTORY
-            // =================================================
-
-            Files.createDirectories(
-                    DIAGNOSIS_UPLOAD_DIR
-            );
-
-
-            // =================================================
-            // GET ORIGINAL FILE NAME
-            // =================================================
-
-            String originalFilename =
-                    image.getOriginalFilename();
-
-
-            if (
-                    originalFilename == null ||
-                            originalFilename.isBlank()
-            ) {
-
-                originalFilename =
-                        "banana-leaf.jpg";
-            }
-
-
-            /*
-             * Remove directory information if present.
-             *
-             * Example:
-             *
-             * C:\images\Banana.jpg
-             *
-             * becomes:
-             *
-             * Banana.jpg
-             */
-
-            originalFilename =
-                    Paths.get(
-                                    originalFilename
-                            )
-                            .getFileName()
-                            .toString();
-
-
-            // =================================================
-            // GET FILE EXTENSION
-            // =================================================
-
-            String extension = "";
-
-
-            int dotIndex =
-                    originalFilename
-                            .lastIndexOf('.');
-
-
-            if (
-                    dotIndex >= 0 &&
-                            dotIndex <
-                                    originalFilename.length() - 1
-            ) {
-
-                extension =
-                        originalFilename
-                                .substring(
-                                        dotIndex
-                                )
-                                .toLowerCase();
-            }
-
-
-            // =================================================
-            // GENERATE UNIQUE FILE NAME
-            // =================================================
-
-            String uniqueFilename =
-                    UUID.randomUUID()
-                            .toString()
-                            + extension;
-
-
-            // =================================================
-            // CREATE DESTINATION PATH
-            // =================================================
-
-            Path destination =
-                    DIAGNOSIS_UPLOAD_DIR
-                            .resolve(
-                                    uniqueFilename
-                            )
-                            .normalize();
-
-
-            // =================================================
-            // SECURITY CHECK
-            // =================================================
-
-            if (
-                    !destination.startsWith(
-                            DIAGNOSIS_UPLOAD_DIR
-                    )
-            ) {
-
-                throw new IllegalArgumentException(
-                        "Invalid image filename"
-                );
-            }
-
-
-            // =================================================
-            // SAVE IMAGE
-            // =================================================
-
-            Files.copy(
-                    image.getInputStream(),
-                    destination,
-                    StandardCopyOption.REPLACE_EXISTING
-            );
-
-
-            // =================================================
-            // CREATE RELATIVE IMAGE PATH
-            // =================================================
-
-
-
-            storedImagePath =
-                    Paths.get(
-                                    "uploads",
-                                    "diagnoses",
-                                    uniqueFilename
-                            )
-                            .toString()
-                            .replace(
-                                    "\\",
-                                    "/"
-                            );
-
-
-            // =================================================
-            // CREATE DIAGNOSIS ENTITY
-            // =================================================
-
-            Diagnosis diagnosis =
-                    new Diagnosis();
-
-
-            diagnosis.setPlantation(
-                    plantation
-            );
-
-
-            diagnosis.setImageName(
-                    originalFilename
-            );
-
-
-            diagnosis.setImagePath(
-                    storedImagePath
-            );
-
-
-            diagnosis.setPredictedDisease(
-                    aiResponse.getPredictedClass()
-            );
-
-
-            diagnosis.setConfidence(
-                    aiResponse.getConfidence()
-            );
-
-
-            diagnosis.setConfidencePercentage(
-                    aiResponse.getConfidencePercentage()
-            );
-
-
-            // =================================================
-            // SAVE TO MYSQL
-            // =================================================
-
-            Diagnosis savedDiagnosis =
-                    diagnosisRepository.save(
-                            diagnosis
-                    );
-
-
-            // =================================================
-            // RETURN RESPONSE
-            // =================================================
-
-            return mapToResponse(
-                    savedDiagnosis
-            );
-
-
-        } catch (IOException exception) {
-
-            throw new IllegalStateException(
-                    "Failed to save banana leaf image",
-                    exception
-            );
-
-
-        } catch (RuntimeException exception) {
-
-            /*
-             * If the image was successfully stored but
-             * something failed afterwards (for example,
-             * database insert), remove the orphaned image.
-             */
-
-            deleteStoredImageQuietly(
-                    storedImagePath
-            );
-
-            throw exception;
+        String originalFilename = image.getOriginalFilename();
+        if (originalFilename == null || originalFilename.isBlank()) {
+            originalFilename = "banana-leaf.jpg";
         }
-    }
+        originalFilename = originalFilename.replace('\\', '/');
+        originalFilename = originalFilename.substring(originalFilename.lastIndexOf('/') + 1);
 
+        Diagnosis diagnosis = new Diagnosis();
+        diagnosis.setPlantation(plantation);
+        diagnosis.setImageName(originalFilename);
+        diagnosis.setImagePath(imageStorageService.storeImage(image));
+        diagnosis.setPredictedDisease(aiResponse.getPredictedClass());
+        diagnosis.setConfidence(aiResponse.getConfidence());
+        diagnosis.setConfidencePercentage(aiResponse.getConfidencePercentage());
+
+        return mapToResponse(diagnosisRepository.save(diagnosis));
+    }
 
     // =====================================================
     // GET DIAGNOSIS HISTORY
@@ -613,57 +378,6 @@ public class DiagnosisService {
     // DELETE IMAGE IF SOMETHING FAILS
     // =====================================================
 
-    private void deleteStoredImageQuietly(
-            String storedImagePath
-    ) {
-
-        if (
-                storedImagePath == null ||
-                        storedImagePath.isBlank()
-        ) {
-
-            return;
-        }
-
-
-        try {
-
-            Path savedFile =
-                    Paths.get(
-                                    storedImagePath
-                            )
-                            .toAbsolutePath()
-                            .normalize();
-
-
-            /*
-             * Extra safety:
-             *
-             * Only delete files that are actually inside
-             * uploads/diagnoses.
-             */
-
-            if (
-                    savedFile.startsWith(
-                            DIAGNOSIS_UPLOAD_DIR
-                    )
-            ) {
-
-                Files.deleteIfExists(
-                        savedFile
-                );
-            }
-
-
-        } catch (IOException ignored) {
-
-            /*
-             * We don't replace the original exception
-             * just because cleanup failed.
-             */
-
-        }
-    }
     // =====================================================
 // GET PLANTATION DIAGNOSIS SUMMARY
 // =====================================================

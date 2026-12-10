@@ -1,0 +1,10 @@
+**/node_modules
+**/dist
+**/target
+**/uploads
+**/__pycache__
+**/.env
+**/.env.*
+bananacare-backend/ai-service/dataset
+bananacare-backend/ai-service/utils
+bananacare-backend/ai-service/model/train_model.py
