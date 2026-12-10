@@ -2,7 +2,7 @@
 
 *A full-stack precision-agriculture platform that lets a farmer photograph a banana leaf and get an instant, AI-backed diagnosis — plus farm and plantation tracking, diagnosis history, and treatment guidance.*
 
-[Live BananaCare deployment](https://bananacare-ai.vercel.app)
+**[Open the live BananaCare app on Vercel](https://bananacare-ai.vercel.app/)**
 
 BananaCare was developed in collaboration by [Krushna](https://github.com/krishnamx07) and [Chetan Patil](https://github.com/chetan-patil17). This repository contains the deployed version and preserves the project's commit history.
 
