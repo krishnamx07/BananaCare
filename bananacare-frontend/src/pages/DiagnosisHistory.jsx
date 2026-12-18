@@ -20,7 +20,6 @@ import {
     getDiagnosisHistory,
     getDiagnosisSummary,
 } from "../services/diagnosisService";
-import BottomNav from "../components/BottomNav";
 
 import "./DiagnosisHistory.css";
 
@@ -287,6 +286,12 @@ function DiagnosisHistory() {
     // UI
     // =====================================================
 
+    const [filter, setFilter] = useState("All");
+    const groups = ["All", ...new Set(diagnoses.map(getDiseaseName))];
+    const activeGroup = groups.includes(filter) ? filter : "All";
+    const visibleResults = activeGroup === "All" ? diagnoses :
+        diagnoses.filter(item => getDiseaseName(item) === activeGroup);
+
     return (
         <div className="history-page">
 
@@ -297,7 +302,7 @@ function DiagnosisHistory() {
                 <div className="history-header-left">
 
                     <button
-                        className="history-back-button"
+                        aria-label="Go back" className="history-back-button"
                         onClick={() =>
                             navigate("/dashboard")
                         }
@@ -366,7 +371,7 @@ function DiagnosisHistory() {
 
                         <Leaf size={18} />
 
-                        <select
+                        <select aria-label="Select plantation"
                             value={selectedPlantationId}
                             disabled={loadingPlantations}
                             onChange={(event) =>
@@ -521,8 +526,8 @@ function DiagnosisHistory() {
                     {!loadingHistory && (
 
                         <span>
-              {diagnoses.length}{" "}
-                            {diagnoses.length === 1
+              {visibleResults.length}{" "}
+                            {visibleResults.length === 1
                                 ? "record"
                                 : "records"}
             </span>
@@ -531,7 +536,14 @@ function DiagnosisHistory() {
 
                 </div>
 
-                {/* LOADING */}
+                {!loadingHistory && diagnoses.length > 0 && (
+                    <div className="disease-filters" role="group" aria-label="Filter diagnoses">
+                        {groups.map(group => (
+                            <button key={group} aria-pressed={activeGroup === group}
+                                onClick={() => setFilter(group)}>{group}</button>
+                        ))}
+                    </div>
+                )}
 
                 {loadingHistory ? (
 
@@ -593,9 +605,9 @@ function DiagnosisHistory() {
 
                     /* RECORDS */
 
-                    <div className="history-list">
+                    <div className="history-list" key={activeGroup}>
 
-                        {diagnoses.map(
+                        {visibleResults.map(
                             (diagnosis) => {
 
                                 const imageUrl =
@@ -657,7 +669,7 @@ function DiagnosisHistory() {
 
                                                 </div>
 
-                                                <span className="history-severity">
+                                                <span className="history-severity" data-severity={getSeverity(diagnosis)}>
 
                           {getSeverity(
                               diagnosis
@@ -757,7 +769,7 @@ function DiagnosisHistory() {
                 >
 
                     <div
-                        className="history-modal"
+                        className="history-modal" role="dialog" aria-modal="true" aria-label="Diagnosis details"
                         onClick={(event) =>
                             event.stopPropagation()
                         }
@@ -990,9 +1002,6 @@ function DiagnosisHistory() {
                 </div>
 
             )}
-
-            {/* MOBILE BOTTOM NAVIGATION */}
-            <BottomNav />
         </div>
     );
 }

@@ -6,7 +6,7 @@ import {
 
 import {
     ArrowLeft,
-    CheckCircle2,
+    Activity,
     ImagePlus,
     Leaf,
     ScanLine,
@@ -25,7 +25,6 @@ import {
 import {
     diagnoseBananaLeaf,
 } from "../services/aiService";
-import BottomNav from "../components/BottomNav";
 
 import "./Diagnose.css";
 
@@ -176,11 +175,14 @@ function Diagnose() {
     // FILE SELECTION
     // =====================================================
 
-    const handleFileChange = (
-        event
-    ) => {
-        const file =
-            event.target.files?.[0];
+    const [dragging, setDragging] = useState(false);
+    const report = useRef(null);
+    useEffect(() => {
+        if (result && window.matchMedia("(max-width: 900px)").matches) {
+            report.current?.scrollIntoView({ block: "start" });
+        }
+    }, [result]);
+    const selectImage = (file) => {
 
         if (!file) {
             return;
@@ -204,7 +206,7 @@ function Diagnose() {
                 "Please select a JPG, JPEG or PNG image."
             );
 
-            event.target.value = "";
+            if (fileInputRef.current) fileInputRef.current.value = "";
 
             return;
         }
@@ -220,7 +222,7 @@ function Diagnose() {
                 "Image size must be less than 10 MB."
             );
 
-            event.target.value = "";
+            if (fileInputRef.current) fileInputRef.current.value = "";
 
             return;
         }
@@ -315,7 +317,7 @@ function Diagnose() {
                 setError(
                     backendData?.message ||
                     backendData?.detail ||
-                    "Unable to diagnose the image. Make sure the Spring Boot and AI servers are running."
+                    "We could not analyse this photo. Check your connection and try again."
                 );
             } finally {
                 setDiagnosing(false);
@@ -361,7 +363,7 @@ function Diagnose() {
                 <div className="diagnose-header-left">
 
                     <button
-                        className="diagnose-back-button"
+                        aria-label="Go back" className="diagnose-back-button"
                         onClick={() =>
                             navigate(
                                 "/dashboard"
@@ -413,7 +415,7 @@ function Diagnose() {
             {/* ERROR */}
 
             {error && (
-                <div className="diagnose-error">
+                <div className="diagnose-error" role="alert">
                     <AlertTriangle
                         size={20}
                     />
@@ -458,11 +460,11 @@ function Diagnose() {
 
                     <div className="diagnose-form-group">
 
-                        <label>
+                        <label htmlFor="scan-plot">
                             Plantation *
                         </label>
 
-                        <select
+                        <select id="scan-plot"
                             value={
                                 selectedPlantationId
                             }
@@ -473,9 +475,7 @@ function Diagnose() {
 
                                 setResult(null);
                             }}
-                            disabled={
-                                loadingPlantations
-                            }
+                            disabled={loadingPlantations || diagnosing}
                         >
 
                             {loadingPlantations ? (
@@ -519,6 +519,11 @@ function Diagnose() {
                             )}
 
                         </select>
+                        {!loadingPlantations && !plantations.length && (
+                            <button className="setup-link" onClick={() => navigate("/farms")}>
+                                Go to Farms to add a plantation
+                            </button>
+                        )}
 
                     </div>
 
@@ -528,6 +533,14 @@ function Diagnose() {
 
                         <div
                             className="upload-area"
+                            data-dragging={dragging}
+                            onDragOver={event => { event.preventDefault(); setDragging(true); }}
+                            onDragLeave={() => setDragging(false)}
+                            onDrop={event => {
+                                event.preventDefault();
+                                setDragging(false);
+                                selectImage(event.dataTransfer.files[0]);
+                            }}
                             role="button"
                             tabIndex={0}
                             onKeyDown={event => {
@@ -550,11 +563,11 @@ function Diagnose() {
                             </div>
 
                             <h3>
-                                Upload Banana Leaf
+                                Choose a leaf photo
                             </h3>
 
                             <p>
-                                Tap to take a photo or select an image
+                                Drop a photo here or browse your device
                             </p>
 
                             <span>
@@ -575,7 +588,7 @@ function Diagnose() {
 
                             <button
                                 type="button"
-                                className="remove-image-button"
+                                className="remove-image-button" aria-label="Remove image" disabled={diagnosing}
                                 onClick={
                                     removeImage
                                 }
@@ -598,10 +611,8 @@ function Diagnose() {
                     <input
                         ref={fileInputRef}
                         type="file"
-                        accept="image/*"
-                        onChange={
-                            handleFileChange
-                        }
+                        accept="image/jpeg,image/png"
+                        onChange={event => selectImage(event.target.files?.[0])}
                         className="hidden-file-input"
                     />
 
@@ -649,7 +660,7 @@ function Diagnose() {
 
                 {/* RIGHT SIDE */}
 
-                <section className="diagnose-card result-card">
+                <section ref={report} className="diagnose-card result-card" aria-live="polite">
 
                     <div className="diagnose-card-title">
 
@@ -661,7 +672,7 @@ function Diagnose() {
 
                         <div>
                             <h2>
-                                AI Diagnosis Result
+                                Scan results
                             </h2>
 
                             <p>
@@ -674,80 +685,40 @@ function Diagnose() {
 
                     {!result ? (
 
-                        <div className="no-result">
-
-                            <ScanLine
-                                size={55}
-                            />
-
-                            <h3>
-                                No diagnosis yet
-                            </h3>
-
-                            <p>
-                                Upload a banana leaf
-                                image and click
-                                Diagnose Leaf to see
-                                the AI result.
-                            </p>
-
+                        <div className="no-result" data-scanning={diagnosing}>
+                            <div className="specimen" aria-hidden="true">
+                                <span /><ScanLine size={52} />
+                            </div>
+                            <h3>{diagnosing ? "Analysing your leaf…" : selectedFile ? "Ready to analyse" : "Waiting for a leaf photo"}</h3>
+                            <p>{diagnosing ? "Checking the leaf for signs of disease." : selectedFile
+                                ? "Select Diagnose Leaf to start the scan."
+                                : "Your prediction, confidence score and care guidance will appear here."}</p>
                         </div>
-
                     ) : (
-
                         <div className="diagnosis-result">
-
-                            {/* RESULT HEADER */}
-
                             <div className="result-success">
-
-                                <CheckCircle2
-                                    size={28}
-                                />
-
+                                <Activity size={28} aria-hidden="true" />
                                 <div>
-                  <span>
-                    AI ANALYSIS
-                    COMPLETE
-                  </span>
-
-                                    <h2>
-                                        {
-                                            diseaseDisplayName
-                                        }
-                                    </h2>
+                                    <span>AI prediction</span>
+                                    <h2>{diseaseDisplayName}</h2>
                                 </div>
-
                             </div>
-
-                            {/* CONFIDENCE */}
-
                             <div className="result-stat-grid">
-
                                 <div>
-                  <span>
-                    Confidence
-                  </span>
-
-                                    <strong>
-                                        {
-                                            result.confidencePercentage
-                                        }
-                                        %
-                                    </strong>
+                                    <span>Model confidence</span>
+                                    <strong>{result.confidencePercentage}%</strong>
+                                    <div className="meter" aria-hidden="true">
+                                        <i style={{width: Math.min(100, Math.max(0, result.confidencePercentage)) + "%"}} />
+                                    </div>
                                 </div>
-
-                                <div>
-                  <span>
-                    Severity
-                  </span>
-
-                                    <strong>
-                                        {severity}
-                                    </strong>
+                                <div data-severity={severity}>
+                                    <span>Severity</span>
+                                    <strong>{severity}</strong>
                                 </div>
-
                             </div>
+                            {Number(result.confidencePercentage) < 70 && (
+                                <p className="scan-caution">The prediction is uncertain. Try a clearer photo and confirm the result with a local agricultural expert.</p>
+                            )}
 
                             {/* DESCRIPTION */}
 
@@ -865,9 +836,6 @@ function Diagnose() {
                 </section>
 
             </div>
-
-            {/* MOBILE BOTTOM NAVIGATION */}
-            <BottomNav />
 
         </div>
     );

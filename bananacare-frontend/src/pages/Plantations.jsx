@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 
 import {
@@ -19,7 +19,6 @@ import {
 } from "../services/plantationService";
 
 import { getFarmById } from "../services/farmService";
-import BottomNav from "../components/BottomNav";
 
 import "./Plantations.css";
 
@@ -75,7 +74,7 @@ function Plantations() {
     // LOAD PAGE
     // =====================================================
 
-    const loadPage = async () => {
+    const loadPage = useCallback(async () => {
         try {
             setLoading(true);
             setError("");
@@ -106,11 +105,11 @@ function Plantations() {
         } finally {
             setLoading(false);
         }
-    };
+    }, [farmId]);
 
     useEffect(() => {
         loadPage();
-    }, [farmId]);
+    }, [loadPage]);
 
     // =====================================================
     // CREATE FORM CHANGE
@@ -398,7 +397,7 @@ function Plantations() {
                 <div className="plantations-header-left">
 
                     <button
-                        className="plantation-back-button"
+                        aria-label="Go back" className="plantation-back-button"
                         onClick={() => navigate("/farms")}
                     >
                         <ArrowLeft size={20} />
@@ -1048,9 +1047,6 @@ function Plantations() {
                 </div>
 
             )}
-
-            {/* MOBILE BOTTOM NAVIGATION */}
-            <BottomNav />
         </div>
     );
 }

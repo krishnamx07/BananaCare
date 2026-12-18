@@ -260,7 +260,7 @@
 }
 
 .summary-health-status {
-    font-size: 15px !important;
+    font-size: 15px;
 }
 
 /* =====================================================
@@ -929,7 +929,7 @@
 
 @media (max-width: 768px) {
     .history-page {
-        padding: 16px 14px calc(var(--bottom-nav-height, 64px) + 24px) 14px !important;
+        padding: 16px 14px calc(var(--bottom-nav-height, 64px) + 24px) 14px;
     }
 
     .history-header {
@@ -944,7 +944,7 @@
     }
 
     .history-header h1 {
-        font-size: 23px !important;
+        font-size: 23px;
     }
 
     .new-diagnosis-button {
@@ -1041,232 +1041,4 @@
         padding: 13px;
         justify-content: center;
     }
-}
-/* =====================================================
-   DIAGNOSIS HISTORY - TEXT VISIBILITY FIX
-===================================================== */
-
-/* Main page */
-.history-page {
-    background: #f8fafc !important;
-    color: #0f172a !important;
-}
-
-/* =====================================================
-   PAGE HEADER
-===================================================== */
-
-.history-header h1 {
-    color: #0f172a !important;
-    font-weight: 700 !important;
-}
-
-.history-header p {
-    color: #64748b !important;
-}
-
-/* =====================================================
-   PLANTATION FILTER
-===================================================== */
-
-.history-filter-card {
-    background: #ffffff !important;
-}
-
-.history-filter-card label {
-    color: #1e293b !important;
-    font-weight: 700 !important;
-}
-
-.history-select-wrapper select {
-    background: #ffffff !important;
-    color: #0f172a !important;
-}
-
-.history-select-wrapper select option {
-    background: #ffffff !important;
-    color: #0f172a !important;
-}
-
-.selected-plantation-info span {
-    color: #64748b !important;
-}
-
-.selected-plantation-info strong {
-    color: #0f172a !important;
-}
-
-/* =====================================================
-   SUMMARY CARDS
-===================================================== */
-
-.history-summary-card {
-    background: #ffffff !important;
-}
-
-.history-summary-card span {
-    color: #64748b !important;
-}
-
-.history-summary-card strong {
-    color: #0f172a !important;
-}
-
-.history-summary-card.healthy strong {
-    color: #15803d !important;
-}
-
-.history-summary-card.diseased strong {
-    color: #dc2626 !important;
-}
-
-.summary-health-status {
-    color: #b45309 !important;
-}
-
-/* =====================================================
-   PREVIOUS DIAGNOSES SECTION
-===================================================== */
-
-.history-content {
-    background: #ffffff !important;
-    color: #0f172a !important;
-}
-
-.history-section-heading h2 {
-    color: #0f172a !important;
-    font-weight: 700 !important;
-}
-
-.history-section-heading p {
-    color: #64748b !important;
-}
-
-.history-section-heading > span {
-    background: #f1f5f9 !important;
-    color: #475569 !important;
-}
-
-/* =====================================================
-   DIAGNOSIS CARDS
-===================================================== */
-
-.diagnosis-history-card {
-    background: #ffffff !important;
-    color: #0f172a !important;
-}
-
-.history-ai-label {
-    color: #15803d !important;
-}
-
-.history-disease-heading h3 {
-    color: #0f172a !important;
-}
-
-.history-metrics span {
-    color: #64748b !important;
-}
-
-.history-metrics strong {
-    color: #1e293b !important;
-}
-
-.history-date {
-    color: #64748b !important;
-}
-
-/* =====================================================
-   EMPTY STATE
-===================================================== */
-
-.history-empty h3 {
-    color: #0f172a !important;
-}
-
-.history-empty p {
-    color: #64748b !important;
-}
-
-/* =====================================================
-   MODAL
-===================================================== */
-
-.history-modal {
-    background: #ffffff !important;
-    color: #0f172a !important;
-}
-
-.history-modal-header {
-    background: #ffffff !important;
-}
-
-.history-modal-header h2 {
-    color: #0f172a !important;
-}
-
-.history-modal-header span {
-    color: #15803d !important;
-}
-
-.history-detail-section h3 {
-    color: #0f172a !important;
-}
-
-.history-detail-section p,
-.history-detail-section ul,
-.history-detail-section li {
-    color: #475569 !important;
-}
-
-.history-modal-stats > div {
-    background: #f8fafc !important;
-}
-
-.history-modal-stats span {
-    color: #64748b !important;
-}
-
-.history-modal-stats strong {
-    color: #0f172a !important;
-}
-
-/* =====================================================
-   RECOMMENDATIONS
-===================================================== */
-
-.recommendation-box {
-    background: #f0fdf4 !important;
-}
-
-.recommendation-box h3 {
-    color: #166534 !important;
-}
-
-.recommendation-box li {
-    color: #334155 !important;
-}
-
-/* =====================================================
-   BUTTONS
-===================================================== */
-
-.history-card-action button {
-    background: #ffffff !important;
-    color: #15803d !important;
-}
-
-.history-card-action button:hover {
-    background: #15803d !important;
-    color: #ffffff !important;
-}
-
-.new-diagnosis-button {
-    background: #15803d !important;
-    color: #ffffff !important;
-}
-
-.new-diagnosis-button:hover {
-    background: #166534 !important;
-    color: #ffffff !important;
 }

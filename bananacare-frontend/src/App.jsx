@@ -8,6 +8,7 @@ import {
 
 import { useEffect } from "react";
 import { getToken } from "./services/authService";
+import Workspace from "./components/Workspace";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
@@ -30,7 +31,7 @@ function ProtectedRoutes() {
         };
     }, []);
 
-    return getToken() ? <Outlet /> : <Navigate to="/login" replace />;
+    return getToken() ? <Workspace><Outlet /></Workspace> : <Navigate to="/login" replace />;
 }
 
 function App() {
