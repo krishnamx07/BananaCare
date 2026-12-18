@@ -61,3 +61,23 @@
  .auth-card {padding:32px 6%}
  .auth-inner>p {margin-bottom:26px}
 }
+
+.login-page .demo-button {
+  width: 100%;
+  margin-top: 12px;
+  color: var(--lime);
+  background: #c4fa7609;
+  border: 1px solid #c4fa7670;
+}
+.login-page .demo-button:hover {
+  background: #c4fa761a;
+  border-color: var(--lime);
+}
+#demo-note {
+  display: block;
+  margin-top: 10px;
+  text-align: center;
+  color: var(--soft);
+  line-height: 1.5;
+}
+.login-page .register-link { margin-top: 18px; padding-top: 10px; }

@@ -1,7 +1,7 @@
 import { FieldStory, Reveal } from "../components/FieldStory";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { ArrowRight, Mail, Lock, LoaderCircle } from "lucide-react";
+import { ArrowRight, Play, Mail, Lock, LoaderCircle } from "lucide-react";
 
 import {
     loginUser,
@@ -9,6 +9,12 @@ import {
 } from "../services/authService";
 
 import "./Login.css";
+
+// Public shared account listed in README.md.
+const publicDemo = {
+    "email": "field-72890df621@example.com",
+    "password": "6cec68d535530201ad0da742f968Ab!4"
+};
 
 function Login() {
     const [visible, toggle] = useState(false);
@@ -18,29 +24,16 @@ function Login() {
     const [password, setPassword] = useState("");
 
     const [error, setError] = useState("");
-    const [loading, setLoading] = useState(false);
+    const [pending, setPending] = useState(null);
+    const loading = pending !== null;
 
-    const handleSubmit = async (event) => {
-        event.preventDefault();
-
+    const signIn = async (mode) => {
+        if (loading) return;
         setError("");
-        setLoading(true);
+        setPending(mode);
 
         try {
-            const data = await loginUser({
-                email,
-                password,
-            });
-
-
-
-            /*
-             * Your Spring Boot LoginResponse should contain
-             * the JWT token.
-             *
-             * This supports common names while we verify
-             * the exact response.
-             */
+            const data = await loginUser(mode === "demo" ? publicDemo : { email, password });
             const token =
                 data.token ||
                 data.jwt ||
@@ -56,7 +49,10 @@ function Login() {
 
             navigate("/dashboard");
         } catch (err) {
-            console.error("Login error:", err);
+            if (mode === "demo") {
+                setError("The demo is temporarily unavailable. Try again or sign in with your own account.");
+                return;
+            }
 
             const message =
                 err.response?.data?.message ||
@@ -66,7 +62,7 @@ function Login() {
 
             setError(message);
         } finally {
-            setLoading(false);
+            setPending(null);
         }
     };
 
@@ -86,7 +82,10 @@ function Login() {
 
                 <form
                     className="login-form"
-                    onSubmit={handleSubmit}
+                    onSubmit={(event) => {
+                        event.preventDefault();
+                        signIn("personal");
+                    }}
                 >
 
                     <div className="form-group">
@@ -137,7 +136,7 @@ function Login() {
                         type="submit"
                         disabled={loading}
                     >
-                        {loading ? (
+                        {pending === "personal" ? (
                             <>
                                 <LoaderCircle
                                     size={20}
@@ -152,11 +151,27 @@ function Login() {
 
                 </form>
 
+                <button
+                    type="button"
+                    className="login-button demo-button"
+                    disabled={loading}
+                    aria-describedby="demo-note"
+                    onClick={() => signIn("demo")}
+                >
+                    {pending === "demo" ? (
+                        <><LoaderCircle size={19} className="spinner" /> Opening demo...</>
+                    ) : (
+                        <><Play size={18} aria-hidden="true" /> Try Demo</>
+                    )}
+                </button>
+                <small id="demo-note">Shared account. Use sample photos and farm details only.</small>
+
                 <div className="register-link">
                     <span>Don't have an account?</span>
 
                     <button
                         type="button"
+                        disabled={loading}
                         onClick={() => navigate("/register")}
                     >
                         Create account
