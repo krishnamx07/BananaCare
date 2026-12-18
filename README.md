@@ -6,12 +6,7 @@
 
 ## Try the demo
 
-[Sign in to BananaCare](https://bananacare-ai.vercel.app/login) with the shared account below. No registration is required.
-
-| Field | Value |
-| --- | --- |
-| Email | `field-72890df621@example.com` |
-| Password | `6cec68d535530201ad0da742f968Ab!4` |
+Open the [BananaCare login page](https://bananacare-ai.vercel.app/login) and click **Try Demo** to explore the dashboard. No registration or password is required.
 
 Open **Diagnosis History** to explore sample results, or select **Diagnose a Leaf** to try a scan.
 
