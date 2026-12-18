@@ -1,16 +1,18 @@
 # 🍌 BananaCare — AI-Powered Banana Plant Disease Detection
 
-*A full-stack precision-agriculture platform that lets a farmer photograph a banana leaf and get an instant, AI-backed diagnosis — plus farm and plantation tracking, diagnosis history, and treatment guidance.*
+Upload a banana leaf photo, review the model’s prediction, and track changes across your farms and plantations. BananaCare recognizes **healthy leaves**, **Cordana**, **Pestalotiopsis**, and **Sigatoka**.
 
-**[Open the live BananaCare app on Vercel](https://bananacare-ai.vercel.app/)**
+**[Open BananaCare](https://bananacare-ai.vercel.app/login)** · [Screenshots](#screenshots) · [Key features](#key-features) · [Run locally](#getting-started)
+
+[![BananaCare dashboard with farm totals, health status, the latest leaf scan and quick actions](docs/screenshots/dashboard.jpg)](docs/screenshots/dashboard.jpg)
 
 ## Try the demo
 
-Open the [BananaCare login page](https://bananacare-ai.vercel.app/login) and click **Try Demo** to explore the dashboard. No registration or password is required.
+1. Open the [login page](https://bananacare-ai.vercel.app/login) and click **Try Demo**. Leave both fields blank.
+2. Choose **History** and select a disease filter. Open **View Details** to see a saved photo, symptoms and care suggestions.
+3. To run your own scan, save a [healthy leaf](bananacare-backend/ai-service/dataset/processed/validation/healthy/0.jpeg) or a [Sigatoka sample](bananacare-backend/ai-service/dataset/processed/validation/sigatoka/119.jpeg). Open **Diagnose**, select a plantation, upload the photo and click **Diagnose Leaf**.
 
-Open **Diagnosis History** to explore sample results, or select **Diagnose a Leaf** to try a scan.
-
-> Everyone using this account can see uploaded photos and change farm records. Use sample data only and keep personal information out of the demo.
+> The demo is shared. Other visitors can see uploads and change farm records. Use sample data only.
 
 BananaCare was developed in collaboration by [Krushna](https://github.com/krishnamx07) and [Chetan Patil](https://github.com/chetan-patil17). This repository contains the deployed version and preserves the project's commit history.
 
@@ -20,15 +22,33 @@ BananaCare was developed in collaboration by [Krushna](https://github.com/krishn
 [![Vite](https://img.shields.io/badge/Vite-8-646CFF?logo=vite&logoColor=white)](https://vitejs.dev/)
 [![Python](https://img.shields.io/badge/Python-FastAPI-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras%203-FF6F00?logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
-[![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 ![License](https://img.shields.io/badge/license-unlicensed-lightgrey)
 
-BananaCare exists because banana crops lose significant yield every year to a small set of recurring leaf diseases — and by the time symptoms are obvious to the naked eye, the infection has often already spread. BananaCare puts a trained computer-vision model directly in a farmer's hands: upload a leaf photo, get a disease classification with a confidence score in seconds, and receive symptom and treatment guidance tied to that specific diagnosis — all while building a historical health record for every plantation the farmer manages.
+## Screenshots
 
----
+These screenshots show the deployed app with shared demo data. Select any image to view it at full size.
+
+| Sign in or try the demo | Upload a leaf photo |
+| --- | --- |
+| [![Login screen with the Try Demo button](docs/screenshots/login.jpg)](docs/screenshots/login.jpg) | [![Leaf scanner with a plantation selector and photo drop zone](docs/screenshots/scanner.jpg)](docs/screenshots/scanner.jpg) |
+| **Filter diagnosis history** | **Review a saved prediction** |
+| [![History with healthy and diseased counts and filters for each condition](docs/screenshots/history.jpg)](docs/screenshots/history.jpg) | [![Saved Sigatoka prediction showing the leaf photo, confidence, severity and symptoms](docs/screenshots/report.jpg)](docs/screenshots/report.jpg) |
+
+The report shows a **52.75%** confidence score for Sigatoka. This measures the model’s confidence in that prediction. Severity describes the disease category. Neither value measures how much of the leaf is damaged.
+
+### Mobile workspace
+
+<p align="center">
+  <a href="docs/screenshots/farms-mobile.jpg"><img src="docs/screenshots/farms-mobile.jpg" width="38%" alt="Mobile farm card with area and soil details, edit controls and bottom navigation"></a>
+  &nbsp;&nbsp;
+  <a href="docs/screenshots/plantations-mobile.jpg"><img src="docs/screenshots/plantations-mobile.jpg" width="38%" alt="Mobile plantation screen with Cavendish variety, plant count, growth stage and scan action"></a>
+</p>
 
 ## Table of Contents
 
+- [Try the demo](#try-the-demo)
+- [Screenshots](#screenshots)
 - [Overview](#overview)
 - [Key Features](#key-features)
 - [Tech Stack](#tech-stack)
@@ -50,28 +70,33 @@ BananaCare exists because banana crops lose significant yield every year to a sm
 
 ## Overview
 
-BananaCare is organized as **three independently runnable services** rather than one monolith:
+BananaCare runs as three processes locally. On Vercel, the React frontend and the backend container share one public domain.
 
-| | |
+| Component | Details |
 |---|---|
 | **Services** | 3 (React SPA, Spring Boot API, FastAPI ML service) |
 | **Disease classes** | 4 (`cordana`, `healthy`, `pestalotiopsis`, `sigatoka`) |
 | **Model** | MobileNetV2 transfer learning, 224×224 RGB input |
-| **Training images** | 937 (70 / 15 / 15 train / validation / test split) |
-| **REST endpoints** | 17, secured with stateless JWT auth |
-| **Datastore** | MySQL 8, 5 core entities |
+| **Dataset** | 937 images (70 / 15 / 15 train / validation / test split) |
+| **REST endpoints** | Public registration and login, JWT-protected farm and diagnosis operations |
+| **Datastore** | PostgreSQL for account data, farms, plantations, diagnoses and leaf images |
 
 A farmer registers, adds one or more **Farms** (location, soil, irrigation profile), adds one or more **Plantations** under each farm (banana variety, planting date, spacing, growth stage), and can then diagnose any plantation by uploading a leaf photo. Every diagnosis is persisted, enriched with a severity rating, symptom list, and care recommendations, and rolled up into a per-plantation health summary.
 
 ## Key Features
 
-- 🔐 **JWT authentication** with `FARMER` / `ADMIN` roles, BCrypt password hashing, and a stateless Spring Security filter chain
-- 🌱 **Farm & plantation management** — full CRUD, scoped so a user can only ever see or modify their own records
-- 📸 **One-shot AI leaf diagnosis** — upload an image, get back the predicted disease, a confidence score, and the full probability distribution across all four classes
-- 📚 **Built-in disease knowledge base** — every prediction is automatically enriched with a severity rating, a symptom list, and actionable care recommendations
-- 📈 **Diagnosis history & health summary** — per-plantation timeline of diagnoses plus an aggregated healthy/diseased breakdown and a computed health status (`HEALTHY` → `GOOD` → `MONITOR` → `ATTENTION_REQUIRED`)
-- 🖥️ **Dashboard** summarizing farms, plantations, and the most recent diagnosis at a glance
-- 🧩 **Decoupled ML microservice** — the inference engine is a separate FastAPI process, so the model can be retrained, redeployed, or scaled independently of the core API
+| Screen | What you can do |
+| --- | --- |
+| **Login and registration** | Sign in with one click using **Try Demo**, or create a farmer account. Show or hide your password, check the eight-character minimum and get feedback for duplicate emails or incorrect credentials. |
+| **Dashboard** | Check farm, plantation and scan totals, review the latest diagnosis and open common tasks. The sync indicator shows when data is loading or a refresh has failed. |
+| **Farms** | Add, edit or delete a farm. Record area, location, soil type, pH, irrigation, water source and optional coordinates. |
+| **Plantations** | Track variety, planting date, expected harvest, plant count, spacing, growth stage and status. Start a scan directly from the plantation card. |
+| **Leaf diagnosis** | Drag and drop a JPEG or PNG, or choose a photo on your device. Preview or remove it before submitting. The scanner shows upload and analysis progress. The file limit is 10 MB. |
+| **Scan results** | Review model confidence, color-coded severity, common symptoms and care suggestions. Below 70% confidence, the screen recommends a clearer photo and expert confirmation. |
+| **History** | Switch plantations, compare healthy and diseased counts, filter by predicted condition and reopen a saved photo and report. |
+| **Navigation and accessibility** | Use desktop tabs or the mobile bottom bar, keyboard controls and visible focus indicators. Screen transitions, dialogs and scan animations respect reduced-motion settings. Signing out redirects protected pages to login, including when using Back. |
+
+The model always selects from four supported classes. Use a clear photo of a banana leaf and confirm uncertain predictions with a local agricultural expert before acting on them.
 
 ## Tech Stack
 
@@ -93,7 +118,7 @@ A farmer registers, adds one or more **Farms** (location, soil, irrigation profi
 - Spring Boot 3.5.4
 - Spring Security + JJWT 0.12.6
 - Spring Data JPA / Hibernate
-- MySQL 8 (`mysql-connector-j`)
+- PostgreSQL (`org.postgresql:postgresql`)
 - Lombok · Maven
 
 </td><td valign="top">
@@ -120,8 +145,7 @@ flowchart LR
 
     subgraph API["Core API"]
         BE["Spring Boot 3.5<br/>localhost:8080/api"]
-        DB[("MySQL<br/>bananacare_db")]
-        FS["Local disk<br/>/uploads"]
+        DB[("PostgreSQL<br/>bananacare_db")]
     end
 
     subgraph AI["AI Microservice"]
@@ -130,14 +154,15 @@ flowchart LR
     end
 
     FE -- "REST + JWT Bearer" --> BE
-    BE -- "JPA / Hibernate" --> DB
-    BE -- "store & serve leaf images" --> FS
+    BE -- "JPA / Hibernate, including leaf images" --> DB
     BE -- "multipart image, POST /predict" --> AIS
     AIS -- "loaded once at startup" --> MODEL
     AIS -- "JSON: class, confidence, probabilities" --> BE
 ```
 
-**Why split the AI service out?** TensorFlow inference has a very different resource profile (CPU/GPU-bound, large memory footprint, slow cold start) than a typical CRUD API. Keeping it as its own FastAPI process means it can be scaled, containerized, or swapped for a different model version without touching the Spring Boot codebase — the two only agree on a small JSON contract over `/predict`.
+### Vercel deployment
+
+[`vercel.json`](vercel.json) routes `/api/*` and `/uploads/*` to the backend and serves the React app for other paths. The [container build](bananacare-backend/Dockerfile.vercel) packages the trained model with Spring Boot and FastAPI. The [startup script](bananacare-backend/vercel-start.sh) runs inference on the container’s loopback interface. Spring Boot serves stored photos at `/uploads/stored/{id}`.
 
 ## Request Lifecycle
 
@@ -149,7 +174,7 @@ sequenceDiagram
     participant UI as React UI
     participant API as Spring Boot API
     participant AI as FastAPI AI Service
-    participant DB as MySQL
+    participant DB as PostgreSQL
 
     Farmer->>UI: Select a plantation and upload a leaf photo
     UI->>API: POST /api/diagnoses/plantation/{id} with image and JWT
@@ -157,7 +182,7 @@ sequenceDiagram
     API->>AI: POST /predict with the multipart image
     AI->>AI: Resize to 224x224, convert to RGB, run MobileNetV2
     AI-->>API: Return predicted class, confidence and probabilities
-    API->>API: Save the leaf image under uploads/diagnoses
+    API->>DB: Save image bytes and content type in stored_leaf_images
     API->>DB: Insert a new diagnoses row
     API->>API: Attach severity, symptoms and recommendations
     API-->>UI: Return the full DiagnosisResponse
@@ -169,12 +194,16 @@ Two authorization checks matter here: the Spring Boot layer confirms the request
 ## Repository Structure
 
 ```
-BananaCare-AI-Plant-Disease-Detection/
+BananaCare/
+├── docs/screenshots/                    # Live desktop and mobile views
+├── vercel.json                         # Frontend and backend routing
 ├── bananacare-frontend/                 # React 19 + Vite SPA
 │   └── src/
 │       ├── api/axios.js                 # Shared Axios instance + JWT request/response interceptors
 │       ├── services/                    # authService, farmService, plantationService, diagnosisService, aiService
 │       ├── pages/                       # Login, Register, Dashboard, Farms, Plantations, Diagnose, DiagnosisHistory
+│       ├── components/                  # Workspace navigation and login visuals
+│       ├── field.css                    # Shared workspace theme and motion
 │       ├── App.jsx                      # Route table
 │       └── main.jsx                     # React entry point
 │
@@ -183,11 +212,13 @@ BananaCare-AI-Plant-Disease-Detection/
 │   │   ├── config/                      # SecurityConfig (JWT + CORS), WebConfig (static /uploads serving)
 │   │   ├── controller/                  # Auth, Farm, Plantation, Diagnosis, DiseaseDetection, AiPrediction, Test
 │   │   ├── dto/                         # Request/response payloads
-│   │   ├── entity/                      # User, Farm, Plantation, Diagnosis, DiseaseDetection + enums
+│   │   ├── entity/                      # User, Farm, Plantation, Diagnosis, DiseaseDetection, StoredLeafImage + enums
 │   │   ├── repository/                  # Spring Data JPA repositories
 │   │   ├── security/                    # JwtService, JwtAuthenticationFilter, CustomUserDetailsService
 │   │   └── service/                     # Business logic (ownership checks, orchestration, recommendations)
 │   ├── src/main/resources/application.properties
+│   ├── Dockerfile.vercel
+│   ├── vercel-start.sh
 │   ├── pom.xml
 │   │
 │   └── ai-service/                      # FastAPI ML microservice — nested here, but an independent Python process
@@ -386,8 +417,8 @@ Add new labeled images under `dataset/raw/<class_name>/` (or a new class folder 
 
 | Method | Endpoint | Auth | Description |
 |---|---|---|---|
-| `POST` | `/auth/register` | Public | Create a farmer/admin account |
-| `POST` | `/auth/login` | Public | Authenticate and receive a JWT |
+| `POST` | `/auth/register` | Public | Create a farmer account (409 if the email is registered) |
+| `POST` | `/auth/login` | Public | Authenticate and receive a JWT (401 for invalid credentials) |
 | `GET` | `/test/protected` | Bearer | Sanity-check that a token is valid |
 | `GET` | `/farms` | Bearer | List the logged-in user's farms |
 | `POST` | `/farms` | Bearer | Create a farm |
@@ -454,7 +485,7 @@ curl -X POST http://localhost:8080/api/diagnoses/plantation/1 \
 {
   "id": 12,
   "plantationId": 1,
-  "imageUrl": "/uploads/diagnoses/6c2e19f0-....jpg",
+  "imageUrl": "/uploads/stored/6c2e19f0-...",
   "predictedDisease": "sigatoka",
   "confidence": 0.9421,
   "confidencePercentage": 94.21,
@@ -486,16 +517,16 @@ The `/summary` endpoint additionally computes a `plantationHealthStatus` bucket 
 
 - **Java 21** (JDK)
 - **Maven 3.9+** (no wrapper is committed — install Maven or run via your IDE)
-- **Node.js 20 LTS+** and npm
-- **Python 3.10+**
-- **MySQL 8.x**, running locally or reachable over the network
+- **Node.js 22.12+** and npm
+- **Python 3.12**
+- **PostgreSQL**, running locally or reachable over the network
 - **Git**
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/chetan-patil17/BananaCare-AI-Plant-Disease-Detection.git
-cd BananaCare-AI-Plant-Disease-Detection
+git clone https://github.com/krishnamx07/BananaCare.git
+cd BananaCare
 ```
 
 ### 2. Create the database
@@ -520,10 +551,15 @@ Verify it's up: `curl http://localhost:8000/health`
 
 ### 4. Start the Spring Boot API — port `8080`
 
-Edit `bananacare-backend/src/main/resources/application.properties` with your local MySQL username/password (see [Configuration Reference](#configuration-reference)), then:
+From the repository root in a new terminal, set the database connection and signing key. The commands below use Bash and prompt for the database password without recording it in shell history.
 
 ```bash
 cd bananacare-backend
+export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/bananacare_db
+export SPRING_DATASOURCE_USERNAME=postgres
+read -rs -p "PostgreSQL password: " SPRING_DATASOURCE_PASSWORD
+export SPRING_DATASOURCE_PASSWORD
+export JWT_SECRET="$(openssl rand -base64 48)"
 mvn spring-boot:run
 ```
 
@@ -535,34 +571,27 @@ npm install
 npm run dev
 ```
 
-Open **http://localhost:5173** — register an account and you're in.
-
-> Start order matters a little: MySQL → AI service → backend → frontend. The backend will still boot without the AI service running, but any call to `/api/ai/predict` or `/api/diagnoses/**` will fail until it's up.
+Open [the local app](http://localhost:5173) and register a farmer account. **Try Demo** uses an account on the hosted database and requires that account to exist in the connected database.
 
 ## Configuration Reference
 
-| Setting | Location | Default | Notes |
-|---|---|---|---|
-| `server.port` | `application.properties` | `8080` | Spring Boot HTTP port |
-| `spring.datasource.url` | `application.properties` | `jdbc:mysql://localhost:3306/bananacare_db` | MySQL connection string |
-| `spring.datasource.username` / `password` | `application.properties` | `root` / *(local only)* | **Set your own values before running** — see the security note below |
-| `jwt.secret` | `application.properties`, overridable via `JWT_SECRET` env var | dev fallback string | HMAC signing key for JWTs — override this in any environment beyond local dev |
-| `jwt.expiration` | `application.properties` | `86400000` (24h, in ms) | JWT validity window |
-| AI service URL | hardcoded in `AiPredictionService.java` | `http://localhost:8000` | Where the backend looks for the FastAPI model service |
-| Frontend API URL | hardcoded in `src/api/axios.js`, `src/services/api.js` | `http://localhost:8080/api` | Where the SPA looks for the backend |
-| CORS allowed origins | hardcoded in `SecurityConfig.java` | `http://localhost:5173`, `http://127.0.0.1:5173` | Update if you serve the frontend from another origin/port |
-
-> **Security note:** `application.properties` currently ships with a placeholder local MySQL password and a development JWT secret committed directly in the file. `jwt.secret` already supports override via a `JWT_SECRET` OS environment variable (Spring resolves `${JWT_SECRET:default}` automatically), and the same `${VAR:default}` pattern is straightforward to apply to the datasource credentials. Do this before deploying anywhere beyond `localhost`, and rotate any secret that was ever committed to version control.
+| Setting | Purpose |
+| --- | --- |
+| `SPRING_DATASOURCE_URL` | Local PostgreSQL JDBC URL. The default database is `postgres`. Use `bananacare_db` for the setup above. |
+| `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD` | Local database credentials |
+| `PGHOST`, `PGDATABASE`, `PGUSER`, `PGPASSWORD` | PostgreSQL settings read by the Vercel Spring profile |
+| `JWT_SECRET` | Server-side signing key. Keep the production value private and stable across deployments. |
+| `AI_SERVICE_URL` | Inference service, default `http://localhost:8000` |
+| `VITE_API_BASE_URL` | React build setting, default `http://localhost:8080/api`. Use `/api` for the same-origin deployment. |
+| `ALLOWED_ORIGINS` | Local CORS allowlist, default `http://localhost:5173,http://127.0.0.1:5173` |
 
 ## Usage Walkthrough
 
-1. **Register** an account from the Register page.
-2. **Log in** — the JWT is stored in `localStorage` and attached automatically to every subsequent request.
-3. **Add a Farm** — location, area, soil type/pH, water source, irrigation type, and optional GPS coordinates.
-4. **Add a Plantation** under that farm — banana variety, planting date, plant count, row/plant spacing.
-5. Go to **Diagnose**, pick the plantation, and upload a clear photo of a banana leaf.
-6. Instantly see the predicted disease, confidence score, severity, symptoms, and recommendations.
-7. Revisit **Diagnosis History** for a timeline per plantation, or the **Dashboard** for an overview across every farm and plantation you manage.
+1. Register and sign in. The API issues a JWT that the browser stores in `localStorage`.
+2. Open **Farms** → **Add Farm**, then **View Plantations** → **Add Plantation**.
+3. Select **Diagnose Leaf** on a plantation, choose a clear photo and check the preview.
+4. Click **Diagnose Leaf** to submit. Review the prediction, confidence, severity and suggested next steps.
+5. Open **History** to filter saved scans or **Dashboard** to see totals across plantations. Use **Log out** when finished.
 
 ## Implementation Notes
 
@@ -571,14 +600,14 @@ A few things worth knowing if you're extending this codebase:
 - **Two parallel detection pipelines exist.** `Diagnosis` (`/api/diagnoses/**`) is wired end-to-end to the AI service and the recommendation engine — it's what the Diagnose page actually uses. `DiseaseDetection` (`/api/disease-detections/upload`) currently only stores the uploaded image and creates a `PENDING` record without calling the model. Worth consolidating, or finishing the wiring on the latter.
 - **Two near-identical Axios instances** live in the frontend (`src/api/axios.js` and `src/services/api.js`), both pointing at the same base URL with similar interceptor logic — safe to merge into one shared client.
 - **`ddl-auto=update`** is convenient for local development but isn't recommended for production schema management; consider Flyway or Liquibase migrations as the schema stabilizes.
-- **No automated test coverage yet** beyond the default Spring Boot context-load test (`BananaCareApplicationTests`); no CI pipeline or Dockerfiles are currently present in the repo.
+- **No automated test coverage yet** beyond the default Spring Boot context-load test (`BananaCareApplicationTests`).
 - **No `LICENSE` file** is currently included — see [License](#license).
 
 ## Roadmap
 
 - [ ] Persist model evaluation metrics (accuracy, confusion matrix) per training run
-- [ ] Externalize all secrets and service URLs via environment variables / Spring profiles
-- [ ] Add Dockerfiles + Docker Compose for one-command local startup of all three services plus MySQL
+- [ ] Remove development fallback secrets and validate required environment settings at startup
+- [ ] Add Docker Compose for local startup of all three processes and PostgreSQL
 - [ ] Add automated tests — JUnit for the backend, pytest for the AI service, component tests for the frontend
 - [ ] CI pipeline (build, lint, test) via GitHub Actions
 - [ ] Expand the disease taxonomy beyond the current four classes, with more region-diverse training images
@@ -598,5 +627,3 @@ Since the project doesn't yet have CI, please manually verify the backend builds
 ## License
 
 This repository does not currently include a `LICENSE` file. Until one is added, please treat the code as all-rights-reserved by the author and reach out before reusing it elsewhere. If you'd like others to freely use, modify, or distribute this project, consider adding the [MIT License](https://choosealicense.com/licenses/mit/) or another OSI-approved license.
-
-
