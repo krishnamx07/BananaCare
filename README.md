@@ -4,6 +4,19 @@
 
 **[Open the live BananaCare app on Vercel](https://bananacare-ai.vercel.app/)**
 
+## Try the demo
+
+[Sign in to BananaCare](https://bananacare-ai.vercel.app/login) with the shared account below. No registration is required.
+
+| Field | Value |
+| --- | --- |
+| Email | `field-72890df621@example.com` |
+| Password | `6cec68d535530201ad0da742f968Ab!4` |
+
+Open **Diagnosis History** to explore sample results, or select **Diagnose a Leaf** to try a scan.
+
+> Everyone using this account can see uploaded photos and change farm records. Use sample data only and keep personal information out of the demo.
+
 BananaCare was developed in collaboration by [Krushna](https://github.com/krishnamx07) and [Chetan Patil](https://github.com/chetan-patil17). This repository contains the deployed version and preserves the project's commit history.
 
 [![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)](https://openjdk.org/)
