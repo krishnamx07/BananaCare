@@ -1,0 +1,74 @@
+/* Plantation workspace */
+:root {
+  --ink:#122f23;
+  --forest:#0d3526;
+  --paper:#f5f5ec;
+  --rule:#dce1d2;
+  --leaf:#c4fa76;
+  --font-main:"Segoe UI",system-ui,sans-serif;
+}
+#root :is(.dashboard-page,.diagnose-page,.history-page,.farms-page,.plantations-page) {
+  background:radial-gradient(ellipse at top right,#e5edd6,transparent 60%),var(--paper);
+  color:var(--ink);
+}
+#root .sidebar {background:#0b251b;overflow:auto;max-height:100dvh}
+.sidebar .sidebar-brand h2,.sidebar .sidebar-close-btn {color:white}
+.sidebar .sidebar-brand span,.sidebar .nav-item {color:#d0dfd6}
+.sidebar .nav-item:hover {background:#ffffff18}
+.sidebar .nav-item.active,.sidebar .sidebar-logo,.dashboard-page .welcome-card button {
+  background:var(--leaf);color:var(--ink)
+}
+.sidebar .logout-button {background:#ffffff0d;color:#ffcebf}
+.sidebar .logout-button:hover {background:#ffffff20}
+.dashboard-page .welcome-card {
+  background:linear-gradient(100deg,#082519 15%,#092515cc 48%,#09251511),url(/canopy.webp) center 48%/cover;
+  box-shadow:0 12px 30px #12341a12
+}
+.dashboard-page .welcome-icon {display:none}
+.dashboard-page .welcome-card h2 {
+  font:normal clamp(29px,3.2vw,54px)/1.05 Georgia,serif;letter-spacing:-.035em;
+  max-width:19ch;text-wrap:balance
+}
+.dashboard-page .welcome-card p {max-width:44ch;opacity:1}
+.welcome-card .welcome-label {
+  font:600 12px monospace;letter-spacing:.14em;color:var(--leaf)
+}
+#root :is(.dashboard-header,.farms-header,.plantations-header,.diagnose-header,.history-header) {
+  border-bottom:1px solid #bdcbb6;padding-bottom:22px
+}
+#root :is(.dashboard-page, .farms-page,.plantations-page,.diagnose-page,.history-page) h1 {
+  font:normal clamp(29px,3vw,48px)/1.12 Georgia,serif;letter-spacing:-.04em;color:var(--ink)
+}
+#root :is(.stat-card,.dashboard-panel,.plantation-summary-card,.farm-card,.plantation-card,.diagnose-card,.history-filter-card,.history-summary-card,.diagnosis-history-card,.farms-empty,.plantations-empty,.history-empty) {
+  border:1px solid var(--rule);border-radius:20px;background:#fffef9;
+  box-shadow:0 4px 8px #1a301004,0 14px 36px #173c1b09;
+  min-width:0;overflow-wrap:anywhere
+}
+#root :is(.farm-card,.plantation-card,.diagnosis-history-card):hover {border-color:#90ad79;box-shadow:0 10px 30px #16371716}
+#root :is(.stat-icon,.farm-icon,.plantation-card-icon,.upload-icon,.history-empty-icon,.plantations-empty-icon,.farms-empty-icon) {
+  background:#e5f4d3;color:#21522e;border-radius:50%
+}
+#root :is(.add-farm-button,.add-plantation-button,.new-diagnosis-button,.run-diagnosis-button,.empty-add-button,.diagnose-plantation-button,.plantation-save-button,.farm-save-button,.result-history-button) {
+  background:var(--forest);color:white;min-height:46px;border-radius:14px
+}
+#root :is(.farm-modal-overlay,.plantation-modal-overlay,.history-modal-overlay) {background:#061c13a8;backdrop-filter:blur(8px)}
+#root :is(.farm-modal,.plantation-modal,.history-modal) {background:#fffef9;border-radius:22px}
+#root .upload-area {background:radial-gradient(ellipse,#fbfef4,#e9f4db);border:2px dashed #83a573;border-radius:18px;text-align:center}
+#root .upload-area:hover {border-color:#226135;background:#e3f1cf}
+#root .upload-area span {color:#465942}
+.image-preview-container[aria-busy=true]::after {animation-iteration-count:infinite}
+#root .mobile-bottom-nav {background:#fffef9ed;backdrop-filter:blur(14px);border-color:var(--rule)}
+button,.upload-area {transition:filter .18s,background-color .18s,box-shadow .18s}
+button:hover {filter:brightness(1.09)}
+button:active {filter:brightness(.87)}
+button:disabled {opacity:.62;cursor:wait}
+#root :is(button,a,[tabindex],select,input,textarea):focus-visible {outline:3px solid #529c43;outline-offset:3px}
+#root .input-wrapper :is(input,select):focus-visible {outline:none}
+@media(max-width:760px){
+  .dashboard-page .welcome-card {background-image:linear-gradient(95deg,#041c11ed,#041c1190),url(/canopy.webp)}
+  #root :is(.dashboard-header,.farms-header,.plantations-header,.diagnose-header,.history-header) {padding-bottom:14px;flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after {transition:none!important;animation:none!important;scroll-behavior:auto!important}
+  .beam,.image-preview-container[aria-busy=true]::after {display:none}
+}

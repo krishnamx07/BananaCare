@@ -528,6 +528,14 @@ function Diagnose() {
 
                         <div
                             className="upload-area"
+                            role="button"
+                            tabIndex={0}
+                            onKeyDown={event => {
+                                if (event.key === "Enter" || event.key === " ") {
+                                    event.preventDefault();
+                                    fileInputRef.current?.click();
+                                }
+                            }}
                             onClick={() =>
                                 fileInputRef
                                     .current
@@ -557,7 +565,7 @@ function Diagnose() {
 
                     ) : (
 
-                        <div className="image-preview-container">
+                        <div className="image-preview-container" aria-busy={diagnosing}>
 
                             <img
                                 src={previewUrl}

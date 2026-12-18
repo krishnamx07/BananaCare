@@ -1,12 +1,14 @@
+import { FieldStory, Reveal } from "../components/FieldStory";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Leaf, User, Mail, Lock, Phone, Languages } from "lucide-react";
+import { ArrowRight, User, Mail, Lock, Phone, Languages } from "lucide-react";
 
 import { registerUser } from "../services/authService";
 
 import "./Register.css";
 
 function Register() {
+    const [visible, toggle] = useState(false);
     const navigate = useNavigate();
 
     const [formData, setFormData] = useState({
@@ -55,29 +57,23 @@ function Register() {
 
     return (
         <div className="register-page">
-            <div className="register-card">
+            <FieldStory/>
+            <main className="auth-card">
+                <div className="auth-inner">
+                <h1>Create account</h1>
+                <p>Start tracking your banana plantations.</p>
 
-                <div className="login-brand">
-                    <div className="brand-icon">
-                        <Leaf size={32} />
-                    </div>
-
-                    <h1>BananaCare</h1>
-                    <p>Create your account</p>
-                </div>
-
-                <h2>Create Account</h2>
-
-                {error && <div className="login-error">{error}</div>}
-                {success && <div className="success-msg">{success}</div>}
+                {error && <div role="alert" className="login-error">{error}</div>}
+                {success && <div role="status" className="success-msg">{success}</div>}
 
                 <form onSubmit={handleSubmit} className="login-form">
 
+                    <label htmlFor="name">Full name</label>
                     <div className="input-wrapper">
                         <User size={18}/>
                         <input
                             type="text"
-                            name="name"
+                            id="name" name="name"
                             placeholder="Full Name"
                             value={formData.name}
                             onChange={handleChange}
@@ -85,11 +81,12 @@ function Register() {
                         />
                     </div>
 
+                    <label htmlFor="email">Email address</label>
                     <div className="input-wrapper">
                         <Mail size={18}/>
                         <input
                             type="email"
-                            name="email"
+                            id="email" name="email"
                             placeholder="Email"
                             value={formData.email}
                             onChange={handleChange}
@@ -97,33 +94,43 @@ function Register() {
                         />
                     </div>
 
+                    <label htmlFor="password">Password</label>
                     <div className="input-wrapper">
                         <Lock size={18}/>
                         <input
-                            type="password"
-                            name="password"
+                            type={visible ? "text" : "password"}
+                            id="password" name="password"
                             placeholder="Password"
+                            autoComplete="new-password"
+                            minLength={8}
+                            aria-describedby="registration-password-hint"
                             value={formData.password}
                             onChange={handleChange}
                             required
                         />
+                            <Reveal visible={visible} toggle={toggle}/>
                     </div>
+                    <small id="registration-password-hint">
+                        Use at least 8 characters for your password.
+                    </small>
 
+                    <label htmlFor="phone">Phone (optional)</label>
                     <div className="input-wrapper">
                         <Phone size={18}/>
                         <input
-                            type="text"
-                            name="phone"
+                            type="tel"
+                            id="phone" name="phone"
                             placeholder="Phone Number"
                             value={formData.phone}
                             onChange={handleChange}
                         />
                     </div>
 
+                    <label htmlFor="preferredLanguage">Preferred language</label>
                     <div className="input-wrapper">
                         <Languages size={18}/>
                         <select
-                            name="preferredLanguage"
+                            id="preferredLanguage" name="preferredLanguage"
                             value={formData.preferredLanguage}
                             onChange={handleChange}
                         >
@@ -138,7 +145,7 @@ function Register() {
                         className="login-button"
                         disabled={loading}
                     >
-                        {loading ? "Creating Account..." : "Register"}
+                        {loading ? "Creating Account..." : <>Create account <ArrowRight size={19}/></>}
                     </button>
 
                 </form>
@@ -149,11 +156,12 @@ function Register() {
                         type="button"
                         onClick={() => navigate("/login")}
                     >
-                        Login
+                        Sign in
                     </button>
                 </div>
 
-            </div>
+                </div>
+            </main>
         </div>
     );
 }

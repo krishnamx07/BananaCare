@@ -1,6 +1,7 @@
+import { FieldStory, Reveal } from "../components/FieldStory";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { Leaf, Mail, Lock, LoaderCircle } from "lucide-react";
+import { ArrowRight, Mail, Lock, LoaderCircle } from "lucide-react";
 
 import {
     loginUser,
@@ -10,6 +11,7 @@ import {
 import "./Login.css";
 
 function Login() {
+    const [visible, toggle] = useState(false);
     const navigate = useNavigate();
 
     const [email, setEmail] = useState("");
@@ -30,7 +32,7 @@ function Login() {
                 password,
             });
 
-            console.log("Login response:", data);
+
 
             /*
              * Your Spring Boot LoginResponse should contain
@@ -70,27 +72,14 @@ function Login() {
 
     return (
         <div className="login-page">
-            <div className="login-card">
-
-                <div className="login-brand">
-                    <div className="brand-icon">
-                        <Leaf size={32} />
-                    </div>
-
-                    <h1>BananaCare</h1>
-
-                    <p>
-                        AI-powered banana plantation health management
-                    </p>
-                </div>
-
-                <div className="login-heading">
-                    <h2>Welcome Back</h2>
-                    <p>Sign in to manage your plantations</p>
-                </div>
+            <FieldStory/>
+            <main className="auth-card">
+                <div className="auth-inner">
+                <h1>Welcome back</h1>
+                <p>Sign in to manage your plantations.</p>
 
                 {error && (
-                    <div className="login-error">
+                    <div role="alert" className="login-error">
                         {error}
                     </div>
                 )}
@@ -102,16 +91,16 @@ function Login() {
 
                     <div className="form-group">
                         <label htmlFor="email">
-                            Email Address
+                            Email address
                         </label>
 
                         <div className="input-wrapper">
                             <Mail size={20} />
 
                             <input
-                                id="email"
+                                id="email" autoComplete="username"
                                 type="email"
-                                placeholder="farmer@example.com"
+                                placeholder="you@example.com"
                                 value={email}
                                 onChange={(event) =>
                                     setEmail(event.target.value)
@@ -130,8 +119,8 @@ function Login() {
                             <Lock size={20} />
 
                             <input
-                                id="password"
-                                type="password"
+                                id="password" autoComplete="current-password"
+                                type={visible ? "text" : "password"}
                                 placeholder="Enter your password"
                                 value={password}
                                 onChange={(event) =>
@@ -139,6 +128,7 @@ function Login() {
                                 }
                                 required
                             />
+                            <Reveal visible={visible} toggle={toggle}/>
                         </div>
                     </div>
 
@@ -156,7 +146,7 @@ function Login() {
                                 Signing in...
                             </>
                         ) : (
-                            "Sign In"
+                            <>Sign in <ArrowRight size={19}/></>
                         )}
                     </button>
 
@@ -169,11 +159,12 @@ function Login() {
                         type="button"
                         onClick={() => navigate("/register")}
                     >
-                        Create Account
+                        Create account
                     </button>
                 </div>
 
-            </div>
+                </div>
+            </main>
         </div>
     );
 }

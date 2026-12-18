@@ -406,7 +406,7 @@ function Dashboard() {
             </span>
 
                         <h2>
-                            Keep your banana plantation healthy 🍌
+                            Keep your banana plantation healthy.
                         </h2>
 
                         <p>

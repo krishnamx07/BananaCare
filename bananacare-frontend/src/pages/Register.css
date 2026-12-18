@@ -7,4 +7,9 @@
     padding:10px;
     border-radius:8px;
     text-align:center;
-}
+}.register-page .login-form {gap:6px}
+.register-page label {margin:6px 0 0}
+.register-page .input-wrapper :is(input,select) {height:46px}
+.register-page .auth-inner>p {margin-bottom:16px}
+.register-page small {color:var(--soft)}
+.register-page .register-link {margin-top:16px;padding-top:6px}
