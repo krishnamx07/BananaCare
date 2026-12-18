@@ -50,7 +50,6 @@ BananaCare exists because banana crops lose significant yield every year to a sm
 - [Roadmap](#roadmap)
 - [Contributing](#contributing)
 - [License](#license)
-- [Author](#author)
 
 ---
 
