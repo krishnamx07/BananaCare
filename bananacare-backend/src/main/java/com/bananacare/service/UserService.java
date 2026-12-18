@@ -4,6 +4,7 @@ import com.bananacare.dto.RegisterRequest;
 import com.bananacare.entity.Role;
 import com.bananacare.entity.User;
 import com.bananacare.repository.UserRepository;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -17,10 +18,12 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
     }
 
+    public static class DuplicateEmailException extends RuntimeException {}
+
     public User register(RegisterRequest request) {
         String email = request.getEmail().toLowerCase().trim();
         if (userRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("An account with this email already exists");
+            throw new DuplicateEmailException();
         }
 
         User user = User.builder()
@@ -32,6 +35,14 @@ public class UserService {
             .role(Role.FARMER)
             .build();
 
-        return userRepository.save(user);
+        try {
+            return userRepository.save(user);
+        } catch (DataIntegrityViolationException ex) {
+            // A concurrent sign-up can win after the initial availability check.
+            if (userRepository.existsByEmail(email)) {
+                throw new DuplicateEmailException();
+            }
+            throw ex;
+        }
     }
 }

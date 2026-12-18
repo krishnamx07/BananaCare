@@ -75,6 +75,12 @@ public class AuthController {
         );
     }
 
+    @ExceptionHandler(UserService.DuplicateEmailException.class)
+    public ResponseEntity<Map<String, String>> duplicateEmail() {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("message", "This email is already registered. Sign in or use a different email."));
+    }
+
     @ExceptionHandler(BadCredentialsException.class)
     public ResponseEntity<Map<String, String>> invalidCredentials() {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)

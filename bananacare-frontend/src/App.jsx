@@ -1,10 +1,13 @@
 import {
     BrowserRouter,
     Navigate,
+    Outlet,
     Route,
     Routes,
 } from "react-router-dom";
 
+import { useEffect } from "react";
+import { getToken } from "./services/authService";
 import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
@@ -12,6 +15,23 @@ import Farms from "./pages/Farms";
 import Plantations from "./pages/Plantations";
 import Diagnose from "./pages/Diagnose";
 import DiagnosisHistory from "./pages/DiagnosisHistory";
+
+function ProtectedRoutes() {
+    useEffect(() => {
+        // Recheck sessions restored from browser history or cleared in another tab.
+        const checkSession = () => {
+            if (!getToken()) window.location.replace("/login");
+        };
+        window.addEventListener("storage", checkSession);
+        window.addEventListener("pageshow", checkSession);
+        return () => {
+            window.removeEventListener("storage", checkSession);
+            window.removeEventListener("pageshow", checkSession);
+        };
+    }, []);
+
+    return getToken() ? <Outlet /> : <Navigate to="/login" replace />;
+}
 
 function App() {
     return (
@@ -33,30 +53,13 @@ function App() {
                     element={<Register />}
                 />
 
-                <Route
-                    path="/dashboard"
-                    element={<Dashboard />}
-                />
-
-                <Route
-                    path="/farms"
-                    element={<Farms />}
-                />
-
-                <Route
-                    path="/farms/:farmId/plantations"
-                    element={<Plantations />}
-                />
-
-                <Route
-                    path="/diagnose"
-                    element={<Diagnose />}
-                />
-
-                <Route
-                    path="/history"
-                    element={<DiagnosisHistory />}
-                />
+                <Route element={<ProtectedRoutes />}>
+                    <Route path="/dashboard" element={<Dashboard />} />
+                    <Route path="/farms" element={<Farms />} />
+                    <Route path="/farms/:farmId/plantations" element={<Plantations />} />
+                    <Route path="/diagnose" element={<Diagnose />} />
+                    <Route path="/history" element={<DiagnosisHistory />} />
+                </Route>
 
                 <Route
                     path="*"
