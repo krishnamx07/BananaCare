@@ -6,6 +6,9 @@ import com.bananacare.service.DiagnosisService;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.client.RestClientException;
+import org.springframework.web.client.RestClientResponseException;
+import java.util.Map;
 
 import java.security.Principal;
 import java.util.List;
@@ -15,6 +18,16 @@ import java.util.List;
 public class DiagnosisController {
 
     private final DiagnosisService diagnosisService;
+
+    @ExceptionHandler(RestClientException.class)
+    public ResponseEntity<Map<String, String>> predictionFailed(RestClientException error) {
+        if (error instanceof RestClientResponseException response &&
+                response.getStatusCode().value() == 400) {
+            return ResponseEntity.badRequest().body(Map.of("message", "Choose a readable JPEG or PNG photo."));
+        }
+        return ResponseEntity.status(503).body(Map.of("message",
+                "The leaf scanner is temporarily unavailable. Please try again shortly."));
+    }
 
     public DiagnosisController(
             DiagnosisService diagnosisService

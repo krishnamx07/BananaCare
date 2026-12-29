@@ -129,13 +129,11 @@ def predict_disease(
 
         image_bytes = image.file.read()
 
-        leaf_image = Image.open(
-            io.BytesIO(image_bytes)
-        )
-
-        leaf_image = leaf_image.convert(
-            "RGB"
-        )
+        try:
+            with Image.open(io.BytesIO(image_bytes), formats=("JPEG", "PNG")) as photo:
+                leaf_image = photo.convert("RGB")
+        except (OSError, Image.DecompressionBombError) as error:
+            raise HTTPException(status_code=400, detail="Choose a readable JPEG or PNG photo.") from error
 
         # -------------------------------------------------
         # Resize image

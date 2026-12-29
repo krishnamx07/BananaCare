@@ -306,19 +306,23 @@ function Diagnose() {
                 );
 
             } catch (err) {
-                console.error(
-                    "AI diagnosis error:",
-                    err
-                );
-
-                const backendData =
-                    err.response?.data;
-
-                setError(
-                    backendData?.message ||
-                    backendData?.detail ||
-                    "We could not analyse this photo. Check your connection and try again."
-                );
+                const status = err.response?.status;
+                const messages = {
+                    400: "Choose a readable JPEG or PNG photo and try again.",
+                    401: "Your session expired. Please sign in again.",
+                    403: "You cannot scan this plantation. Sign in again or select another plantation.",
+                    413: "The upload is too large. Try a smaller photo.",
+                    429: "Too many scans. Wait a minute and try again.",
+                    503: "The leaf scanner is temporarily unavailable. Please try again shortly.",
+                    504: "The scan timed out. Check History before trying again.",
+                };
+                if (status) {
+                    setError(messages[status] || "The server could not complete this scan. Please try again shortly.");
+                } else {
+                    setError(navigator.onLine === false
+                        ? "You appear to be offline. Reconnect and try again."
+                        : "We could not reach the scanner. Please try again shortly.");
+                }
             } finally {
                 setDiagnosing(false);
             }

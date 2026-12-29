@@ -2,6 +2,10 @@ fastapi
 uvicorn
 python-multipart
 pillow
-numpy
-tensorflow
+# Keep inference aligned with the Python 3.12 environment used to verify the model.
+numpy==2.5.5
+tensorflow==2.22.0
+keras==3.16.0
+protobuf==7.36.2
+ml-dtypes==0.7.0
 scikit-learn
