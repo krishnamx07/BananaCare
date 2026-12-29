@@ -2,7 +2,7 @@
 
 Upload a banana leaf photo, review the model’s prediction, and track changes across your farms and plantations. BananaCare recognizes **healthy leaves**, **Cordana**, **Pestalotiopsis**, and **Sigatoka**.
 
-**[Open BananaCare](https://bananacare-ai.vercel.app/login)** · [Screenshots](#screenshots) · [Key features](#key-features) · [Run locally](#getting-started)
+**[Open BananaCare](https://bananacare-ai.vercel.app/login)** · [Gemini assistant](#gemini-ai-assistant) · [Screenshots](#screenshots) · [Key features](#key-features) · [Run locally](#getting-started)
 
 [![BananaCare dashboard with farm totals, health status, the latest leaf scan and quick actions](docs/screenshots/dashboard.jpg)](docs/screenshots/dashboard.jpg)
 
@@ -11,6 +11,8 @@ Upload a banana leaf photo, review the model’s prediction, and track changes a
 1. Open the [login page](https://bananacare-ai.vercel.app/login) and click **Try Demo**. Leave both fields blank.
 2. Choose **History** and select a disease filter. Open **View Details** to see a saved photo, symptoms and care suggestions.
 3. To run your own scan, save a [healthy leaf](bananacare-backend/ai-service/dataset/processed/validation/healthy/0.jpeg) or a [Sigatoka sample](bananacare-backend/ai-service/dataset/processed/validation/sigatoka/119.jpeg). Open **Diagnose**, select a plantation, upload the photo and click **Diagnose Leaf**.
+
+4. Select **Explain this result** to prepare a question about the prediction. Review it, choose a reply language and send it.
 
 > The demo is shared. Other visitors can see uploads and change farm records. Use sample data only.
 
@@ -24,6 +26,19 @@ BananaCare was developed in collaboration by [Krushna](https://github.com/krishn
 [![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras%203-FF6F00?logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 ![License](https://img.shields.io/badge/license-unlicensed-lightgrey)
+
+## Gemini AI Assistant
+
+Select **Ask BananaCare** on any signed-in page, or tap the chat bubble on mobile. Choose **English**, **Hindi** or **Marathi** for the reply. You can switch languages between questions.
+
+For example, if a scan suggests Sigatoka with 52% confidence, ask *“Does that mean 52% of the leaf is damaged?”* The score describes how strongly the model favors that prediction. It does not measure leaf damage. Follow up with *“What should I check next?”* without repeating the result.
+
+<p align="center">
+  <a href="docs/screenshots/chat-desktop.jpg"><img src="docs/screenshots/chat-desktop.jpg" width="73%" alt="Desktop chat explaining a 52% Sigatoka confidence score in English"></a>
+  <a href="docs/screenshots/chat-mobile.jpg"><img src="docs/screenshots/chat-mobile.jpg" width="22%" alt="Mobile chat answering a watering question in Marathi"></a>
+</p>
+
+**What gets shared?** The leaf classifier analyzes the photo. Gemini receives your message, reply language and up to four recent exchanges. **Explain this result** drafts a message with the predicted label and confidence. You decide whether to send it. The app does not attach your photo or farm records to chat.
 
 ## Screenshots
 
@@ -48,6 +63,7 @@ The report shows a **52.75%** confidence score for Sigatoka. This measures the m
 ## Table of Contents
 
 - [Try the demo](#try-the-demo)
+- [Gemini AI Assistant](#gemini-ai-assistant)
 - [Screenshots](#screenshots)
 - [Overview](#overview)
 - [Key Features](#key-features)
@@ -93,6 +109,7 @@ A farmer registers, adds one or more **Farms** (location, soil, irrigation profi
 | **Plantations** | Track variety, planting date, expected harvest, plant count, spacing, growth stage and status. Start a scan directly from the plantation card. |
 | **Leaf diagnosis** | Drag and drop a JPEG or PNG, or choose a photo on your device. Preview or remove it before submitting. The scanner shows upload and analysis progress. The file limit is 10 MB. |
 | **Scan results** | Review model confidence, color-coded severity, common symptoms and care suggestions. Below 70% confidence, the screen recommends a clearer photo and expert confirmation. |
+| **Gemini assistant** | Ask about a prediction, watering or leaf symptoms. Switch reply languages, ask follow-up questions or clear the conversation. |
 | **History** | Switch plantations, compare healthy and diseased counts, filter by predicted condition and reopen a saved photo and report. |
 | **Navigation and accessibility** | Use desktop tabs or the mobile bottom bar, keyboard controls and visible focus indicators. Screen transitions, dialogs and scan animations respect reduced-motion settings. Signing out redirects protected pages to login, including when using Back. |
 
@@ -120,6 +137,7 @@ The model always selects from four supported classes. Use a clear photo of a ban
 - Spring Data JPA / Hibernate
 - PostgreSQL (`org.postgresql:postgresql`)
 - Lombok · Maven
+- Google Gemini API for chat via Spring RestClient
 
 </td><td valign="top">
 
@@ -419,6 +437,7 @@ Add new labeled images under `dataset/raw/<class_name>/` (or a new class folder 
 |---|---|---|---|
 | `POST` | `/auth/register` | Public | Create a farmer account (409 if the email is registered) |
 | `POST` | `/auth/login` | Public | Authenticate and receive a JWT (401 for invalid credentials) |
+| `POST` | `/chat` | Bearer | Send `language` and alternating `messages` ending with a user question. Returns `reply`. |
 | `GET` | `/test/protected` | Bearer | Sanity-check that a token is valid |
 | `GET` | `/farms` | Bearer | List the logged-in user's farms |
 | `POST` | `/farms` | Bearer | Create a farm |
@@ -628,8 +647,8 @@ Since the project doesn't yet have CI, please manually verify the backend builds
 
 This repository does not currently include a `LICENSE` file. Until one is added, please treat the code as all-rights-reserved by the author and reach out before reusing it elsewhere. If you'd like others to freely use, modify, or distribute this project, consider adding the [MIT License](https://choosealicense.com/licenses/mit/) or another OSI-approved license.
 
-### BananaCare Assistant (optional)
+### Gemini assistant setup (optional)
 
 Set `GEMINI_API_KEY` in the Spring Boot process environment or Vercel backend environment and restart or redeploy. Never put it in a Vite variable or commit it. Override `GEMINI_MODEL` if needed (default `gemini-3.1-flash-lite`). Without a key, chat returns HTTP 503 and scanning remains independent.
 
-Sign in and select **Ask BananaCare**, or select **Explain this result** after a scan. Review the draft before sending. Gemini receives your question, chosen language and up to four preceding exchanges. The app does not attach images or account details. The chat panel retains up to 20 exchanges in memory until you clear it, reload or sign out. Requests are limited per backend instance to 10 per account and 60 total per minute. Demo users share an account limit.
+The chat panel retains up to 20 exchanges in memory until you clear it, reload or sign out. Each backend instance allows 10 requests per account and 60 total per minute. Demo users share an account limit.
