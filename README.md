@@ -12,7 +12,7 @@ Upload a banana leaf photo, review the model’s prediction, and track changes a
 2. Choose **History** and select a disease filter. Open **View Details** to see a saved photo, symptoms and care suggestions.
 3. To run your own scan, save a [healthy leaf](bananacare-backend/ai-service/dataset/processed/validation/healthy/0.jpeg) or a [Sigatoka sample](bananacare-backend/ai-service/dataset/processed/validation/sigatoka/119.jpeg). Open **Diagnose**, select a plantation, upload the photo and click **Diagnose Leaf**.
 
-4. Select **Explain this result** to prepare a question about the prediction. Review it, choose a reply language and send it.
+4. Select **Explain this result** to open the assistant and request an explanation in one click.
 
 > The demo is shared. Other visitors can see uploads and change farm records. Use sample data only.
 
@@ -31,7 +31,7 @@ BananaCare was developed in collaboration by [Krushna](https://github.com/krishn
 
 Select **Ask BananaCare** on any signed-in page, or tap the chat bubble on mobile. Choose **English**, **Hindi** or **Marathi** for the reply. You can switch languages between questions.
 
-After a scan, select **Explain this result**, review the draft and send it. BananaCare shows the exact confidence score and explains how strongly the model favored that class. A score of 95.39% does **not** mean that 95.39% of the leaf is damaged.
+After a scan, **Explain this result** automatically requests a reply in your selected chat language. BananaCare shows the exact confidence score and explains how strongly the model favored that class. A score of 95.39% does **not** mean that 95.39% of the leaf is damaged.
 
 Gemini uses the guidance for the predicted class to explain possible causes, signs to check and practical prevention steps. For a healthy result, it explains what the scanner can miss and what to monitor. You can ask follow-up questions in the same conversation.
 
@@ -40,7 +40,7 @@ Gemini uses the guidance for the predicted class to explain possible causes, sig
   <a href="docs/screenshots/chat-mobile.jpg"><img src="docs/screenshots/chat-mobile.jpg" width="22%" alt="Mobile chat answering a watering question in Marathi"></a>
 </p>
 
-**What gets shared?** The leaf classifier analyzes the photo. Gemini receives your message, reply language and up to four recent exchanges. **Explain this result** drafts a message with the predicted label and confidence. You decide whether to send it. The app does not attach your photo or farm records to chat.
+**What gets shared?** The leaf classifier analyzes the photo. Selecting **Explain this result** sends the predicted label and confidence to Gemini with your reply language and up to four recent exchanges. The app does not attach your photo or farm records to chat.
 
 ### Gemini explanations for all four classes
 

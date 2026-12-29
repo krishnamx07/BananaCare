@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { MessageCircle, Send, Trash2, X, Sprout } from "lucide-react";
 import api from "../services/api";
 import "./Assistant.css";
@@ -26,26 +26,24 @@ export default function Assistant() {
         field.current.focus();
     }
 
+    const explain = useEffectEvent((event) => {
+        dialog.current.showModal();
+        log.current.scrollTop = log.current.scrollHeight;
+        if (typeof event.detail === "string") send(event.detail, true);
+    });
+
     useEffect(() => {
-        function explain(event) {
-            if (!busy) {
-                setDraft(event.detail);
-                setError("");
-            }
-            open();
-        }
         window.addEventListener("banana:explain", explain);
         return () => window.removeEventListener("banana:explain", explain);
-    }, [busy]);
+    }, []);
 
     useEffect(() => {
         log.current.scrollTop = log.current.scrollHeight;
     }, [messages, busy, error]);
 
-    async function send(event) {
-        event.preventDefault();
-        if (!draft.trim() || busy) return;
-        const next = [...messages, draft.trim()];
+    async function send(question, fromScan = false) {
+        if (!question.trim() || busy) return;
+        const next = [...messages, question.trim()];
         setBusy(true);
         setError("");
         try {
@@ -54,7 +52,7 @@ export default function Assistant() {
             }, { timeout: 33000 });
             if (!data?.reply) throw new Error();
             setMessages([...next, data.reply].slice(-40));
-            setDraft("");
+            if (!fromScan) setDraft("");
         } catch (err) {
             setError(errors[err.response?.status] || "Couldn’t get a reply. Please try again.");
         } finally {
@@ -86,7 +84,7 @@ export default function Assistant() {
                 {busy && <p>Checking your question…</p>}
                 {error && <p role="alert">{error}</p>}
             </div>
-            <form onSubmit={send}>
+            <form onSubmit={event => { event.preventDefault(); send(draft); }}>
                 <label>Reply in <select disabled={busy} value={language} onChange={e => setLanguage(e.target.value)}>
                     <option>English</option><option value="Hindi">हिन्दी</option><option value="Marathi">मराठी</option>
                 </select></label>
