@@ -703,6 +703,9 @@ function Diagnose() {
                                     <h2>{diseaseDisplayName}</h2>
                                 </div>
                             </div>
+                            <button type="button" className="result-history-button" onClick={() => window.dispatchEvent(new CustomEvent("banana:explain", {
+                                detail: `Explain my banana leaf scan: ${diseaseDisplayName} (${result.confidencePercentage}% confidence). What should I check next?`,
+                            }))}>Explain this result</button>
                             <div className="result-stat-grid">
                                 <div>
                                     <span>Model confidence</span>

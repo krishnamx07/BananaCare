@@ -627,3 +627,9 @@ Since the project doesn't yet have CI, please manually verify the backend builds
 ## License
 
 This repository does not currently include a `LICENSE` file. Until one is added, please treat the code as all-rights-reserved by the author and reach out before reusing it elsewhere. If you'd like others to freely use, modify, or distribute this project, consider adding the [MIT License](https://choosealicense.com/licenses/mit/) or another OSI-approved license.
+
+### BananaCare Assistant (optional)
+
+Set `GEMINI_API_KEY` in the Spring Boot process environment or Vercel backend environment and restart or redeploy. Never put it in a Vite variable or commit it. Override `GEMINI_MODEL` if needed (default `gemini-3.1-flash-lite`). Without a key, chat returns HTTP 503 and scanning remains independent.
+
+Sign in and select **Ask BananaCare**, or select **Explain this result** after a scan. Review the draft before sending. Gemini receives your question, chosen language and up to four preceding exchanges. The app does not attach images or account details. The chat panel retains up to 20 exchanges in memory until you clear it, reload or sign out. Requests are limited per backend instance to 10 per account and 60 total per minute. Demo users share an account limit.

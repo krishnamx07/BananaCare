@@ -1,0 +1,29 @@
+.bc-ask,.bc-chat button{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;cursor:pointer;font:inherit;color:inherit;background:none;padding:9px;border-radius:18px}
+.bc-ask{position:fixed;bottom:24px;right:24px;z-index:80;border-radius:40px;padding:15px 20px;background:#163f32;color:#ebffba;box-shadow:0 6px 22px #062d2e35;font:600 14px system-ui;transition:transform .2s}
+.bc-ask:hover{transform:translateY(-3px)}
+.bc-chat{position:fixed;inset:auto 18px 18px auto;margin:0;padding:0;width:min(400px,calc(100vw - 36px));height:min(620px,90dvh);max-height:90dvh;border:0;border-radius:24px;background:#f9faf5;color:#173e33;font:15px/1.5 system-ui;box-shadow:0 15px 70px #05271b40}
+.bc-chat[open]{display:flex;flex-direction:column;animation:bc-rise .22s ease-out}
+.bc-chat::backdrop{background:#092d233d}
+.bc-chat header,.bc-chat form div{display:flex;align-items:center;gap:6px}
+.bc-chat header{padding:14px;background:#143f32;color:#edffc6}
+.bc-chat strong{flex:1}
+.bc-chat button:hover{background:#89b58844}
+.bc-log{flex:1;overflow:auto;overscroll-behavior:contain;padding:20px;overflow-wrap:anywhere}
+.bc-log h2{font:600 26px/1.2 Georgia,serif;margin:6px 0 12px}
+.bc-log p{margin:0 0 14px;white-space:pre-wrap}
+.bc-log button{background:white;border:1px solid #ccdfd3;margin-top:8px;text-align:left;font-size:14px;padding:10px 14px}
+.bc-question,.bc-answer{border-radius:16px;padding:12px;animation:bc-rise .18s ease-out}
+.bc-question{background:#e1f1cd;margin-left:12%!important}
+.bc-answer{background:white;border:1px solid #dce7dc}
+.bc-log b{display:block;font-size:12px;margin-bottom:4px}
+.bc-log [role=alert]{color:#903426}
+.bc-chat form{padding:12px 16px 16px;background:white;border-top:1px solid #dde7da}
+.bc-chat label,.bc-chat small{display:block;font-size:12px;color:#466353}
+.bc-chat select{font:inherit;color:inherit;border:0;background:#eef5ed;padding:4px;border-radius:8px}
+.bc-chat form div{margin:10px 0}
+.bc-chat input{flex:1;min-width:0;font-size:16px;border-radius:14px;border:1px solid #b6ccbc;padding:12px}
+.bc-chat form button:not(:hover),.bc-chat form button:hover{background:#17553c;color:white;padding:13px}
+.bc-chat :disabled{opacity:.55;cursor:default}
+@keyframes bc-rise{from{opacity:0;transform:translateY(10px)}}
+@media(max-width:880px){.bc-ask{right:12px;bottom:calc(82px + env(safe-area-inset-bottom));padding:14px}.bc-ask span{display:none}}
+@media(prefers-reduced-motion:reduce){.bc-chat[open],.bc-log p,.bc-ask{animation:none;transition:none}}

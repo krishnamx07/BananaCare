@@ -1,3 +1,4 @@
+import Assistant from "./components/Assistant";
 import {
     BrowserRouter,
     Navigate,
@@ -20,8 +21,9 @@ import DiagnosisHistory from "./pages/DiagnosisHistory";
 function ProtectedRoutes() {
     useEffect(() => {
         // Recheck sessions restored from browser history or cleared in another tab.
+        const session = getToken();
         const checkSession = () => {
-            if (!getToken()) window.location.replace("/login");
+            if (getToken() !== session) window.location.reload();
         };
         window.addEventListener("storage", checkSession);
         window.addEventListener("pageshow", checkSession);
@@ -31,7 +33,7 @@ function ProtectedRoutes() {
         };
     }, []);
 
-    return getToken() ? <Workspace><Outlet /></Workspace> : <Navigate to="/login" replace />;
+    return getToken() ? <><Workspace><Outlet /></Workspace><Assistant /></> : <Navigate to="/login" replace />;
 }
 
 function App() {
