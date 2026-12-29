@@ -31,7 +31,9 @@ BananaCare was developed in collaboration by [Krushna](https://github.com/krishn
 
 Select **Ask BananaCare** on any signed-in page, or tap the chat bubble on mobile. Choose **English**, **Hindi** or **Marathi** for the reply. You can switch languages between questions.
 
-For example, if a scan suggests Sigatoka with 52% confidence, ask *“Does that mean 52% of the leaf is damaged?”* The score describes how strongly the model favors that prediction. It does not measure leaf damage. Follow up with *“What should I check next?”* without repeating the result.
+After a scan, select **Explain this result**, review the draft and send it. BananaCare shows the exact confidence score and explains how strongly the model favored that class. A score of 95.39% does **not** mean that 95.39% of the leaf is damaged.
+
+Gemini uses the guidance for the predicted class to explain possible causes, signs to check and practical prevention steps. For a healthy result, it explains what the scanner can miss and what to monitor. You can ask follow-up questions in the same conversation.
 
 <p align="center">
   <a href="docs/screenshots/chat-desktop.jpg"><img src="docs/screenshots/chat-desktop.jpg" width="73%" alt="Desktop chat explaining a 52% Sigatoka confidence score in English"></a>
@@ -39,6 +41,18 @@ For example, if a scan suggests Sigatoka with 52% confidence, ask *“Does that 
 </p>
 
 **What gets shared?** The leaf classifier analyzes the photo. Gemini receives your message, reply language and up to four recent exchanges. **Explain this result** drafts a message with the predicted label and confidence. You decide whether to send it. The app does not attach your photo or farm records to chat.
+
+### Gemini explanations for all four classes
+
+These conversations come from four scans on the [live demo](https://bananacare-ai.vercel.app/login). Each percentage belongs to one photo. The examples do not measure overall model accuracy. Select a screenshot to read it at full size.
+
+| Cordana Leaf Spot · 99.54% | Healthy Banana Leaf · 99.88% |
+| --- | --- |
+| [![Gemini explains Cordana, oval spots and yellow halos](docs/screenshots/gemini-cordana.png)](docs/screenshots/gemini-cordana.png) | [![Gemini explains the limits of a healthy prediction and what to monitor](docs/screenshots/gemini-healthy.png)](docs/screenshots/gemini-healthy.png) |
+| **Pestalotiopsis Leaf Spot · 88.56%** | **Sigatoka Leaf Spot · 95.39%** |
+| [![Gemini explains Pestalotiopsis, grey spots and dry patches](docs/screenshots/gemini-pestalotiopsis.png)](docs/screenshots/gemini-pestalotiopsis.png) | [![Gemini explains Sigatoka, narrow streaks and dark spots](docs/screenshots/gemini-sigatoka.png)](docs/screenshots/gemini-sigatoka.png) |
+
+**If Gemini is unavailable**, BananaCare retries temporary errors, timeouts and incomplete replies once. If the retry fails for an unchanged scan question, the assistant identifies the fallback and points you to the scan report. The English fallback also includes care suggestions from the report.
 
 ## Screenshots
 
@@ -64,6 +78,7 @@ The report shows a **52.75%** confidence score for Sigatoka. This measures the m
 
 - [Try the demo](#try-the-demo)
 - [Gemini AI Assistant](#gemini-ai-assistant)
+  - [Explanations for all four classes](#gemini-explanations-for-all-four-classes)
 - [Screenshots](#screenshots)
 - [Overview](#overview)
 - [Key Features](#key-features)
